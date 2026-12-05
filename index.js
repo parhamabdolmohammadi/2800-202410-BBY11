@@ -134,6 +134,13 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
+// Let every view know who is logged in (used by the navbar / bottom tab bar)
+app.use((req, res, next) => {
+    res.locals.isLoggedIn = Boolean(req.session && req.session.authenticated);
+    res.locals.isAdmin = req.session && req.session.user_type === 'admin';
+    next();
+});
+
 function isValidSession(req) {
     if (req.session.authenticated) {
         return true;

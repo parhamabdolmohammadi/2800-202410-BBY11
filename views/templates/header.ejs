@@ -83,45 +83,13 @@
         <% if (atIndexPage == false) { %>
         <!-- If not at index page, don't load the navbar options -->
 
-        <div class="d-flex align-items-center gap-2">
+        <!-- Settings gear (only for logged-in users); main navigation is the bottom tab bar below -->
+        <% if (locals.isLoggedIn) { %>
           <a href="/setting" class="nav-settings-icon <% if (currentURL == '/setting') { %>nav-settings-icon-active<% } %>"
             title="Settings" aria-label="Settings">
             <span class="material-symbols-outlined">settings</span>
           </a>
-          <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
-            aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-          </button>
-        </div>
-        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
-          <div class="offcanvas-header" style="padding-bottom:0px">
-            <h5 class="offcanvas-title" id="offcanvasNavbarLabel"><span class="fs-4">&nbsp;Robo Rental <p
-                  style="display:inline; position: relative; bottom:1px">|</p><img
-                  style="position: relative; bottom:3px;" width="34px;" src="robot.png">&nbsp; &nbsp;&nbsp;&nbsp;<br><div style="font-size: 18px;">
-                    &nbsp;Welcome <% if (locals.currentURL === "/login" || locals.currentURL === "/signup" || locals.currentURL ==="/") { %>
-                      to RoboRental
-                    <% } else { %>
-                      <%= username %>
-                    <% } %>!
-                  </div></span>
-            <br></h5>
-            
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-          </div>
-          <div class="offcanvas-body" style="padding-top:0px">
-            <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
-              <% for(var i=0; i < locals.navLinks.length; i++) { %>
-                <li class="nav-item">
-                  <a href="<%= locals.navLinks[i].link %>" style="color: black;"
-                    class="nav-link <% if (locals.navLinks[i].link == currentURL || (currentURL == "/main" && locals.navLinks[i].name == "Home"))  { %> active <% }%>"
-                    aria-current="page" onmouseover="this.style.color='silver'" onmouseout="this.style.color='black'">
-                    <%= locals.navLinks[i].name %>
-                  </a>
-                </li>
-                <% } %>
-            </ul>
-          </div>
-        </div>
+        <% } %>
 
         <!-- If at the index page, load signup and login buttons -->
         <% } else { %>
@@ -134,8 +102,30 @@
       </div>
     </nav>
   </header>
+
+  <!-- Bottom tab bar: main navigation for logged-in users (replaces the old hamburger menu) -->
+  <% const showTabBar = locals.isLoggedIn && atIndexPage == false; %>
+  <% if (showTabBar) { %>
+    <% const tabs = [
+         { name: 'Home',    link: '/main',    icon: 'home',     match: ['/main', '/'] },
+         { name: 'Saved',   link: '/saved',   icon: 'bookmark', match: ['/saved'] },
+         { name: 'History', link: '/history', icon: 'history',  match: ['/history'] },
+         // Admin tab only for admins
+         locals.isAdmin && { name: 'Admin', link: '/admin', icon: 'admin_panel_settings', match: ['/admin', '/adminService'] },
+         { name: 'Account', link: '/setting', icon: 'person',   match: ['/setting', '/edit-profile', '/edit-password'] }
+       ].filter(Boolean); %>
+    <nav class="tabbar" aria-label="Main navigation">
+      <% tabs.forEach(function (tab) { const isActive = tab.match.includes(currentURL); %>
+        <a href="<%= tab.link %>" class="tab <%= isActive ? 'active' : '' %>" <% if (isActive) { %>aria-current="page"<% } %>>
+          <span class="tab-pill"><span class="material-symbols-outlined"><%= tab.icon %></span></span>
+          <span class="tab-label"><%= tab.name %></span>
+        </a>
+      <% }); %>
+    </nav>
+  <% } %>
+
   <script src="header.js"></script>
-  <body>
+  <body class="<%= showTabBar ? 'has-tabbar' : '' %>">
 
     <div id="content-and-footer-flex-container">
       <!-- Start of flexbox container to make the main content container fill all of the space after header and before footer -->

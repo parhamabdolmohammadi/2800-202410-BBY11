@@ -34,3 +34,69 @@
     color: white;
     background-color: #003249;
 }
+
+/* ---------- Bottom tab bar (main navigation) ---------- */
+.tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    height: 72px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #fff;
+    border-top: 1px solid #e3e8ec;
+    box-shadow: 0 -4px 16px rgba(0, 50, 73, 0.06);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.tabbar .tab {
+    flex: 1;
+    max-width: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 0;
+    color: #8a9ba6;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tabbar .tab-pill {
+    width: 56px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.tabbar .tab .material-symbols-outlined {
+    font-size: 24px;
+}
+
+.tabbar .tab:hover {
+    color: #003249;
+}
+
+.tabbar .tab.active {
+    color: #003249;
+}
+
+.tabbar .tab.active .tab-pill {
+    background-color: #cde8f1;
+}
+
+.tabbar .tab.active .material-symbols-outlined {
+    font-variation-settings: 'FILL' 1;
+}
+
+/* Keep page content and footer from hiding behind the tab bar */
+body.has-tabbar {
+    padding-bottom: 72px;
+}
