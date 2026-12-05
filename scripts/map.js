@@ -175,7 +175,8 @@ function scrollToSection(sectionId, station_ID) {
   // Calculate the scroll position to center the section
   const containerHeight = container.offsetHeight;
   const sectionHeight = section.offsetHeight;
-  const scrollPosition = section.offsetTop - (containerHeight / 2)  - (containerHeight / 3) ;
+  // The list is position: relative (stations.css), so offsetTop is measured inside it
+  const scrollPosition = section.offsetTop - (containerHeight - sectionHeight) / 2;
 
   // Scroll to the target section
   container.scroll({

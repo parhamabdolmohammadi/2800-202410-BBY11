@@ -123,3 +123,448 @@
 .media__image {
   margin-top: 1rem;
 }
+
+/* ==========================================================
+   Station cards (redesigned)
+   ========================================================== */
+.stations-placeholder {
+  padding: 12px 16px 24px;
+  background: #f4f5f6;
+}
+
+.card-style.station-card {
+  position: relative;
+  margin: 0 0 16px !important;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1px solid #d3d6da;
+  background: linear-gradient(180deg, #eceef0 0%, #e2e5e8 100%); /* light metallic gray */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 18px rgba(43, 47, 51, 0.08);
+  transform: none;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-style.station-card:hover {
+  transform: translateY(-2px);
+  border-color: #c3c8cd;
+  box-shadow: inset 0 1px 0 #fff, 0 12px 26px rgba(43, 47, 51, 0.14);
+}
+
+/* --- Header: avatar, name, bookmark --- */
+.station-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.station-card-avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 8px rgba(43, 47, 51, 0.25);
+}
+
+.station-card-avatar img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: brightness(0) invert(1); /* white robot on the dark tile */
+}
+
+.station-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.station-card-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #80858a;
+}
+
+.station-card-name {
+  margin: 0;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2b2f33;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.station-card-bookmark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.station-card-bookmark:hover {
+  background-color: #eeeff1;
+}
+
+.station-card-bookmark:active {
+  transform: scale(0.9);
+}
+
+/* The star image itself carries the click handler, so let it fill the button */
+.station-card-bookmark .star-image {
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+
+/* --- Address + availability --- */
+.station-card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #d3d6da;
+}
+
+.station-card-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: #50555a;
+  font-size: 0.95rem;
+}
+
+.station-card-address .material-symbols-outlined {
+  font-size: 20px;
+  color: #80858a;
+}
+
+.station-card-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #d3d6da;
+  color: #2b2f33;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.station-card-availability .material-symbols-outlined {
+  font-size: 18px;
+}
+
+/* --- Actions --- */
+.station-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.station-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #d8dbde;
+  background: #fff;
+  color: #3a3f44;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.station-card-action .material-symbols-outlined {
+  font-size: 19px;
+}
+
+.station-card-action:hover {
+  background: #eeeff1;
+  border-color: #b9bec4;
+  color: #1e2124;
+}
+
+.station-card-select {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(43, 47, 51, 0.3);
+  transition: filter 0.2s ease, transform 0.1s ease;
+}
+
+.station-card-select .material-symbols-outlined {
+  font-size: 20px;
+  transition: transform 0.25s ease;
+}
+
+.station-card-select:hover {
+  color: #fff;
+  filter: brightness(1.15);
+}
+
+.station-card-select:hover .material-symbols-outlined {
+  transform: translateX(3px);
+}
+
+.station-card-action:active,
+.station-card-select:active {
+  transform: scale(0.96);
+}
+
+.station-card-action:focus-visible,
+.station-card-select:focus-visible,
+.station-card-bookmark:focus-visible {
+  outline: 2px solid #5c636a;
+  outline-offset: 2px;
+}
+
+/* --- "More" info panel (toggled with .footer-special by stations.js) --- */
+.station-card .footer-card {
+  display: none;
+}
+
+.station-card .footer-card.footer-special {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px -18px -16px;
+  padding: 14px 18px;
+  background: #eeeff1;
+  border-top: 1px solid #e5e7e9;
+  justify-content: flex-start;
+  animation: station-more-in 0.25s ease;
+}
+
+.station-card .footer-card p {
+  margin: 0;
+  color: #50555a;
+  font-size: 0.9rem;
+}
+
+.station-card .footer-card .material-symbols-outlined {
+  font-size: 20px;
+  color: #6b7075;
+}
+
+@keyframes station-more-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Highlight when the station is clicked on the map (map.js adds .highlight) --- */
+@keyframes station-card-highlight {
+  0%   { box-shadow: 0 0 0 0 rgba(92, 99, 106, 0.55), 0 6px 18px rgba(43, 47, 51, 0.08); border-color: #5c636a; }
+  70%  { box-shadow: 0 0 0 10px rgba(92, 99, 106, 0), 0 6px 18px rgba(43, 47, 51, 0.08); border-color: #5c636a; }
+  100% { box-shadow: 0 0 0 0 rgba(92, 99, 106, 0), 0 6px 18px rgba(43, 47, 51, 0.08); }
+}
+
+.card-style.station-card.highlight {
+  animation: station-card-highlight 1s ease-out 2;
+}
+
+/* Small phones: actions wrap, Select takes a full row */
+@media (max-width: 420px) {
+  .station-card-select {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================
+   Stations page layout (redesigned)
+   ========================================================== */
+.stations-page-header {
+  max-width: 1280px;
+  margin: 2.75rem auto 1.5rem; /* clear the navbar's fade zone */
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.stations-page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  margin-bottom: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #d8dbde;
+  background: #fff;
+  color: #5f6469;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stations-page-eyebrow .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.stations-page-title {
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  color: #2b2f33;
+  margin: 0 0 0.5rem;
+}
+
+.stations-page-subtitle {
+  color: #6b7075;
+  font-size: 1.1rem;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Side-by-side: list (left) + map (right), sized to the screen */
+.content-div.stations-layout {
+  max-width: 1280px;
+  margin: 0 auto 3rem;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(420px, 580px) 1fr; /* wider list = longer cards */
+  grid-template-rows: none;
+  grid-template-areas: "list map";
+  gap: 20px;
+  height: calc(100vh - var(--header-space) - 40px);
+  min-height: 520px;
+}
+
+.stations-panel {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 22px;
+  border: 1px solid #d8dbde;
+  background: #f7f8f9; /* lighter than the cards so they stand out */
+  box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(43, 47, 51, 0.08);
+  overflow: hidden;
+}
+
+.stations-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #d8dbde;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f2f3 100%);
+}
+
+.stations-panel-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2b2f33;
+}
+
+.stations-panel-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: #6b7075;
+}
+
+.stations-panel-hint .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* Scrolling list of cards inside the panel.
+   position: relative so map.js can measure card positions inside the list. */
+.stations-layout .stations-placeholder {
+  position: relative;
+  grid-area: auto;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: #b9bec4 transparent;
+}
+
+.stations-layout .stations-placeholder::-webkit-scrollbar {
+  width: 8px;
+}
+
+.stations-layout .stations-placeholder::-webkit-scrollbar-thumb {
+  background: #b9bec4;
+  border-radius: 999px;
+}
+
+/* Map in a rounded frame */
+.stations-map-wrap {
+  grid-area: map;
+  min-height: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid #d8dbde;
+  box-shadow: 0 10px 30px rgba(43, 47, 51, 0.12);
+  background: #d8dbde;
+}
+
+.stations-layout #map {
+  width: 100%;
+  height: 100%;
+  grid-area: auto;
+  background-color: #d8dbde;
+}
+
+/* Tablets and phones: map on top, list below */
+@media (max-width: 900px) {
+  .content-div.stations-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "map"
+      "list";
+    height: auto;
+    min-height: 0;
+    padding: 0 1rem;
+  }
+
+  .stations-map-wrap {
+    height: 45vh;
+    min-height: 280px;
+  }
+
+  .stations-panel {
+    max-height: 75vh;
+  }
+}
