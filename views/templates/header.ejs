@@ -143,6 +143,8 @@
   <script src="header.js"></script>
   <body>
 
-    <div id="content-and-footer-flex-container">
+    <%# Form / card pages are centered vertically on screen; both home pages and Stations keep their own layout %>
+    <% const fullLayoutPages = ['/', '/main', '/stations']; %>
+    <div id="content-and-footer-flex-container" class="<%= fullLayoutPages.includes(currentURL) ? '' : 'page-centered' %>">
       <!-- Start of flexbox container to make the main content container fill all of the space after header and before footer -->
       <div id="all-pages-content-container"> <!-- Start of main content -->

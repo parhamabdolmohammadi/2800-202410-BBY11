@@ -3,8 +3,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (url.searchParams.has('total') && url.searchParams.has('service')) {
       const total = url.searchParams.get('total');
       const service = url.searchParams.get('service');
-      document.getElementById('service').innerHTML = "Robo Service: " + service;
-      document.getElementById('price').innerHTML = "Price: $" + total;
+      // textContent (not innerHTML): these values come from the URL
+      document.getElementById('service').textContent = service;
+      document.getElementById('price').textContent = "$" + total;
+
+      // Copy tracking number button
+      const copyBtn = document.getElementById('copy-tracking');
+      if (copyBtn && navigator.clipboard) {
+        copyBtn.addEventListener('click', () => {
+          const text = document.getElementById('tracking-number').textContent.trim();
+          navigator.clipboard.writeText(text).then(() => {
+            copyBtn.querySelector('.material-symbols-outlined').textContent = 'check';
+            setTimeout(() => {
+              copyBtn.querySelector('.material-symbols-outlined').textContent = 'content_copy';
+            }, 1500);
+          });
+        });
+      }
     } else {
       let service = localStorage.getItem('ServiceName');
       let price = localStorage.getItem('ServicePrice');

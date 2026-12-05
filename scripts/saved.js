@@ -24,15 +24,17 @@ getLocation();
 
 function getLocation() {
   if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(showPosition);
+    // Show the cards even if location is blocked (distance is then unknown)
+    navigator.geolocation.getCurrentPosition(showPosition, () => showPosition(null));
   } else {
-    console.log("Browser doesn't support geolocation.");
+    showPosition(null);
   }
 }
 
 async function showPosition(position) {
-   user_lat = position.coords.latitude;
-   User_lng = position.coords.longitude;
+   document.getElementById("saved-locating").hidden = true;
+   user_lat = position ? position.coords.latitude : null;
+   User_lng = position ? position.coords.longitude : null;
    User_Position = {
      lat: user_lat,
      lng: User_lng,
@@ -42,7 +44,7 @@ async function showPosition(position) {
   
 
 station.forEach(station => {
-   let d = distance(station.lat, station.lng);
+   let d = user_lat === null ? 0 : distance(station.lat, station.lng);
   
 
    var name = station.station_name.replace(/['"]+/g, ''); // Remove quotes from station name
@@ -92,7 +94,6 @@ station.forEach(station => {
       if(bookmarks && bookmarks.includes(CardId)) {
          newcard.querySelector(".star-image").src = '/star2.png';
          isBookmarked = true;
-         document.getElementById("not-available").innerHTML= "";
          document.getElementById("stations-placeholder").appendChild(newcard);
       } 
    }
@@ -100,7 +101,11 @@ station.forEach(station => {
    
 
 });
-}  
+   // Empty state when nothing is bookmarked
+   document.getElementById("not-available").hidden =
+      document.getElementById("stations-placeholder").children.length > 0;
+}
+
 function moreInfo(id) {
    document.getElementById("footer-card" + id).classList.toggle("footer-special");
 }

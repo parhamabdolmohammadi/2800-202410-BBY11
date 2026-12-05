@@ -1,165 +1,154 @@
+/**
+ * Order history page: splits orders into Active (ordered less than 1 hour ago) and Past,
+ * and builds a card for each one. Markup classes are styled in stations.css.
+ */
+const content = document.querySelector('.history-content');
+const activeTab = document.querySelector('#active-orders');
+const pastTab = document.querySelector('#past-orders');
+const tabs = [activeTab, pastTab];
+const activeCount = document.querySelector('#active-orders-number');
+const pastCount = document.querySelector('#past-orders-number');
+const emptyState = document.querySelector('#not-available');
+const emptyTitle = document.querySelector('#history-empty-title');
+const emptyText = document.querySelector('#history-empty-text');
 
-const content = document.querySelector('.history-content')
-const active_orders = document.querySelector('#active-orders')
-const past_orders = document.querySelector('#past-orders')
-const orders_btn = document.querySelectorAll('.orders-btn');
-const active_orders_number = document.querySelector('#active-orders-number')
-const past_orders_number = document.querySelector('#past-orders-number')
-const notAvailable = document.querySelector('#not-available')
-const activeOrders = []
-const pastOrders = []
+const ACTIVE_FOR_MS = 60 * 60 * 1000; // an order counts as active for 1 hour
+const activeOrders = [];
+const pastOrders = [];
 
-function setActive(element) {
-    orders_btn.forEach(order_btn => {
-        order_btn.classList.remove('highlighted');
-    });
-    element.classList.add('highlighted');
+// Service name -> background image (entries can be null if a service was deleted)
+const imageByService = {};
+historyUrl.forEach(url => {
+    if (url && url.name) imageByService[url.name] = url.background;
+});
+
+function sortHistory() {
+    const now = Date.now();
+    history
+        .slice()
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)) // newest first
+        .forEach(order => {
+            const placedAt = new Date(order.timestamp).getTime();
+            (placedAt + ACTIVE_FOR_MS > now ? activeOrders : pastOrders).push(order);
+        });
+    activeCount.textContent = activeOrders.length;
+    pastCount.textContent = pastOrders.length;
 }
 
-active_orders.addEventListener('click', () => {
-    setActive(active_orders)
-    generateCards(activeOrders, historyUrl)
+function selectTab(tab) {
+    tabs.forEach(t => {
+        const selected = t === tab;
+        t.classList.toggle('is-selected', selected);
+        t.setAttribute('aria-selected', selected);
+    });
+    const isActive = tab === activeTab;
+    const orders = isActive ? activeOrders : pastOrders;
 
-})
-
-past_orders.addEventListener('click', () => {
-    setActive(past_orders)
-    generateCards(pastOrders, historyUrl)
-})
-
-
-
-function generateCards(orders, historyUrl) {
-    content.innerHTML = ''
-    if (orders.length == 0) {
-
-        notAvailable.style.display = 'block'
-    } else {
-        notAvailable.style.display = 'none'
-
+    if (orders.length === 0) {
+        emptyTitle.textContent = isActive ? 'No active orders' : 'No past orders';
+        emptyText.textContent = isActive
+            ? 'Orders you place show up here while a robot is on its way.'
+            : 'Completed orders will be listed here.';
     }
-
-    orders.forEach((each) => {
-        console.log(each);
-        const card = document.createElement('div')
-        card.classList.add('card')
-
-        // this image will be placed at the left side of the card
-        let backUrl
-        historyUrl.forEach(url => {
-            if (each.service == url.name) {
-                backUrl = url.background
-            }
-        })
- 
-        const img = document.createElement('img')
-        img.src = backUrl
-
-        card.appendChild(img)
-
-        // this is right side of card
-        const detail = document.createElement('div')
-        detail.classList.add('detail')
-
-        fillDetail(each, detail)
-
-        card.appendChild(detail)
-        content.appendChild(card)
-    })
+    emptyState.hidden = orders.length !== 0;
+    renderCards(orders, isActive);
 }
 
-function fillDetail(each, detail) {
-    const serviceName = document.createElement('div')
-    serviceName.textContent = each.service;
-    serviceName.classList.add('serviceName')
-    const arrow = document.createElement('div')
-    arrow.innerHTML = '&#9660;'
-    arrow.classList.add('arrow')
+/** Small helper to build an element with a class and optional text */
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
 
-    arrow.addEventListener('click', () => {
-        const card = arrow.parentNode.parentNode
-        card.classList.toggle('expand');
+function icon(name) {
+    const span = el('span', 'material-symbols-outlined', name);
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+}
 
-        if (card.classList.contains('expand')) {
-            arrow.innerHTML = '&#9650;'
-            expand(each, detail)
+function formatMoney(value) {
+    const n = Number(value);
+    return isNaN(n) ? '$' + value : '$' + n.toFixed(2);
+}
+
+function renderCards(orders, isActive) {
+    content.innerHTML = '';
+    orders.forEach((order, i) => {
+        const card = el('article', 'card-style station-card history-card');
+        card.style.animationDelay = (i * 60) + 'ms';
+
+        // Left: service picture
+        const thumb = el('div', 'history-thumb');
+        const src = imageByService[order.service];
+        if (src) {
+            const img = el('img');
+            img.src = src;
+            img.alt = '';
+            thumb.appendChild(img);
         } else {
-            arrow.innerHTML = '&#9660;'
-            detail.querySelector('.expandInfo').remove()
+            thumb.appendChild(icon('smart_toy'));
         }
-        setTimeout(() => {
+        card.appendChild(thumb);
 
+        // Right: name, date, status, total
+        const body = el('div', 'history-body');
+        const top = el('div', 'history-top');
+        top.appendChild(el('h2', 'history-service', order.service));
+        top.appendChild(el('span', 'history-total', formatMoney(order.total)));
+        body.appendChild(top);
 
-        }, 300);
+        const meta = el('div', 'history-meta');
+        const date = el('span', 'history-date');
+        date.appendChild(icon('calendar_today'));
+        date.appendChild(document.createTextNode(
+            new Date(order.timestamp).toLocaleString('en-US', {
+                timeZone: 'America/Vancouver', month: 'short', day: 'numeric', year: 'numeric',
+                hour: 'numeric', minute: '2-digit'
+            })));
+        meta.appendChild(date);
+
+        const status = el('span', 'history-status ' + (isActive ? 'is-active' : 'is-done'));
+        status.appendChild(icon(isActive ? 'local_shipping' : 'check_circle'));
+        status.appendChild(document.createTextNode(isActive ? 'On its way' : 'Delivered'));
+        meta.appendChild(status);
+        body.appendChild(meta);
+
+        // Details toggle
+        const toggle = el('button', 'history-toggle');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.appendChild(document.createTextNode('Details'));
+        toggle.appendChild(icon('expand_more'));
+
+        const details = el('dl', 'history-details');
+        details.hidden = true;
+        [['Tracking ID', order._id], ['Payment', order.paymentType === 'paypal' ? 'PayPal' : order.paymentType === 'credit' ? 'Credit card' : order.paymentType]]
+            .forEach(([label, value]) => {
+                const row = el('div', 'history-detail-row');
+                row.appendChild(el('dt', '', label));
+                row.appendChild(el('dd', '', value || '—'));
+                details.appendChild(row);
+            });
+
+        toggle.addEventListener('click', () => {
+            const open = details.hidden;
+            details.hidden = !open;
+            toggle.setAttribute('aria-expanded', open);
+            card.classList.toggle('is-open', open);
+        });
+
+        body.appendChild(toggle);
+        body.appendChild(details);
+        card.appendChild(body);
+        content.appendChild(card);
     });
-    detail.appendChild(serviceName)
-    detail.appendChild(arrow)
-
-    const date = document.createElement('div')
-    date.textContent = new Date(each.timestamp).toLocaleString('en-US', { timeZone: 'America/Vancouver' })
-    date.classList.add('date')
-    detail.appendChild(date)
-
-    const total = document.createElement('div')
-    total.textContent = '$' + each.total
-    total.classList.add('total')
-    detail.appendChild(total)
-
-
-
-}
-console.log(historyUrl);
-
-document.addEventListener('DOMContentLoaded', () => {
-    active_orders.click()
-    sortHistory(history) // active orders and past orders are filled 
-
-    generateCards(activeOrders, historyUrl)
-
-})
-
-function sortHistory(history) {
-
-    history.forEach(each => {
-
-        const currentDate = new Date();
-        const eachTimeStamp = new Date(each.timestamp);
-
-        // Set the expiry time to 1 hour after each.timestamp
-        eachTimeStamp.setHours(eachTimeStamp.getHours() + 1);
-
-        // Compare eachTimeStamp with currentDate
-        if (eachTimeStamp.getTime() > currentDate.getTime()) {
-            activeOrders.push(each);
-        } else {
-            pastOrders.push(each);
-        }
-    })
-    fillNumber()
-
 }
 
-function fillNumber() {
-    active_orders_number.textContent = activeOrders.length
-    past_orders_number.textContent = pastOrders.length
-}
+activeTab.addEventListener('click', () => selectTab(activeTab));
+pastTab.addEventListener('click', () => selectTab(pastTab));
 
-function expand(each, detail) {
-    const expandInfo = document.createElement('div')
-    expandInfo.classList.add('expandInfo')
-
-    const trackingId = document.createElement('div')
-    const paymentType = document.createElement('div')
-    const customerId = document.createElement('div')
-
-    trackingId.textContent = 'Tracking ID: ' + each._id
-    paymentType.textContent = 'Payment Type: ' + each.paymentType
-    customerId.textContent = 'Customer ID: ' + each.customerId
-
-    expandInfo.appendChild(trackingId)
-    expandInfo.appendChild(paymentType)
-    expandInfo.appendChild(customerId)
-
-    detail.appendChild(expandInfo)
-
-}
+sortHistory();
+// Open the Active tab if there are active orders, otherwise Past
+selectTab(activeOrders.length || !pastOrders.length ? activeTab : pastTab);

@@ -1,184 +1,167 @@
 <%- include("templates/header") %>
+<link rel="stylesheet" href="/stations.css" />
 
-<body>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      var link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = "/businessOwnerForm.css";
-      document.head.appendChild(link);
+<!-- Business owner application: same look as the Stations / Checkout pages -->
+<header class="stations-page-header" data-reveal>
+  <span class="stations-page-eyebrow">
+    <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+    Business owners
+  </span>
+  <h1 class="stations-page-title">Become a Business Owner</h1>
+  <p class="stations-page-subtitle supporting-text">Supply robots to our stations and earn a steady income.</p>
+</header>
 
-      var link2 = document.createElement("link");
-      link2.rel = "stylesheet";
-      link2.href =
-        "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
-      link2.integrity =
-        "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH";
-      link2.crossOrigin = "anonymous";
-      document.head.appendChild(link2);
-    });
-  </script>
-</body>
-<div class="covering">
-  <div class="card-style">
-    <div class="card-header1">
-      <img style="position: relative; bottom: 3px" src="/robot2.png" alt="" />
-      <p style="display: inline; font-weight: 500; font-size: 15px">
-        Business Owner Sign Up
-      </p>
-      <span id="card-name" class="card-name"></span>
-    </div>
-    <hr style="color: rgba(43, 47, 51, 1)" />
-    <div class="actual-content">
-      <div style="padding: 0 5px; margin: 2px">
-        <% if(user_type == "businessOwner") { %>
-        <p
-          style="
-            display: grid;
-            justify-content: center;
-            padding: 10% 0;
-            color: green;
-          "
-        >
-          You are already enrolled as a business owner
-        </p>
-        <% } else if(user_type == "admin") { %>
-        <p
-          style="
-            display: grid;
-            justify-content: center;
-            padding: 10% 0;
-            color: green;
-          "
-        >
-          You are an Admin.
-        </p>
-
-        <%} else if (!request) { %>
-        <form action="/bussinessOwnerSubmission" method="POST">
-          <input
-            style="display: inline; width: 40%"
-            type="text"
-            id="first_name"
-            name="first_name"
-            placeholder="First Name"
-            maxlength="50"
-            required
-          />
-
-          <input
-            style="display: inline; float: right; width: 40%"
-            type="text"
-            id="last_name"
-            name="last_name"
-            placeholder="Last Name"
-            maxlength="50"
-            required
-          />
-          <input
-            style="display: block"
-            type="email"
-            maxlength="60"
-            id="email"
-            name="email"
-            placeholder="Email"
-            maxlength="50"
-            required
-          />
-
-          <input
-            style="display: block"
-            type="text"
-            id="Address"
-            name="Address"
-            placeholder="Address"
-            maxlength="100"
-            required
-          />
-          <input
-            style="display: block"
-            type="text"
-            id="Phone"
-            name="Phone"
-            pattern="[0-9]{0,10}"
-            placeholder="PhoneNumber"
-            maxlength="20"
-            required
-          />
-
-          <label>Birth Date: &nbsp;&nbsp;&nbsp;</label
-          ><input type="date" id="date" name="date" required />
-          <br />
-          <label>Gender:</label>
-          <label for="Male">Male</label>
-          <input
-            style="display: inline"
-            type="radio"
-            id="Male"
-            name="Gender"
-            value="Male"
-          />
-          <label for="Female">Female</label>
-          <input
-            style="display: inline"
-            type="radio"
-            id="Female"
-            name="Gender"
-            value="Female"
-            checked="checked"
-          />
-          <input
-            style="display: block"
-            type="text"
-            id="Business_Name"
-            name="Business_Name"
-            placeholder="Business Name"
-            maxlength="40"
-            required
-          />
-          <input
-            style="display: block"
-            type="text"
-            id="Business_Address"
-            name="Business_Address"
-            placeholder="Business Address"
-            maxlength="100"
-            required
-          />
-          <textarea
-            style="width: 90%"
-            id="textArea"
-            name="textArea"
-            rows="4"
-            placeholder="Description About your Business and robot services you are going to provide "
-            required
-          ></textarea>
-
-          <button class="icon-container link-style" type="submit">
-            Submit
-          </button>
-        </form>
-        <% } else { %>
-        <p
-          style="
-            display: grid;
-            justify-content: center;
-            padding: 10% 0;
-            color: red;
-          "
-        >
-          Your request is in progress we will reach out to you soon.
-        </p>
-        <%} %>
+<main class="station-detail owner-form-page">
+  <% if (user_type == "businessOwner" || user_type == "admin" || request) { %>
+    <!-- Status: already enrolled / admin / application pending -->
+    <% const status = user_type == "businessOwner"
+         ? { icon: 'verified', title: "You're already a business owner", text: 'You can add robots to any station from the Stations page.', tone: 'is-success' }
+         : user_type == "admin"
+         ? { icon: 'admin_panel_settings', title: "You're an admin", text: 'Admins manage business owner requests from the Admin page.', tone: 'is-success' }
+         : { icon: 'hourglass_top', title: 'Your request is in progress', text: "We're reviewing your application and will reach out to you soon.", tone: 'is-pending' }; %>
+    <article class="card-style station-card station-detail-card owner-status <%= status.tone %>" data-reveal>
+      <span class="owner-status-icon"><span class="material-symbols-outlined" aria-hidden="true"><%= status.icon %></span></span>
+      <h2 class="owner-status-title"><%= status.title %></h2>
+      <p class="owner-status-text supporting-text"><%= status.text %></p>
+      <div class="station-detail-actions">
+        <div>
+          <a class="station-card-action station-detail-btn" href="/main">
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>Back to Home
+          </a>
+        </div>
+        <div>
+          <a class="station-card-select station-detail-btn" href="/stations">
+            Go to stations<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
       </div>
-    </div>
-  </div>
-</div>
-<br />
-<script>
-  userEmail = <%- JSON.stringify(email) %>;
-  document.getElementById("email").value = userEmail;
-</script>
-<script src="/b"></script>
+    </article>
+  <% } else { %>
+    <!-- Field names are read by the /bussinessOwnerSubmission route: keep them. -->
+    <form class="checkout-form" action="/bussinessOwnerSubmission" method="POST">
 
+      <!-- 1. About you -->
+      <article class="card-style station-card station-detail-card" data-reveal>
+        <header class="station-card-header">
+          <span class="station-card-avatar"><span class="material-symbols-outlined checkout-avatar-icon" aria-hidden="true">person</span></span>
+          <div class="station-card-title">
+            <span class="station-card-label">Step 1</span>
+            <h2 class="station-card-name">About you</h2>
+          </div>
+        </header>
+
+        <div class="checkout-fields">
+          <div class="checkout-field-row">
+            <label class="checkout-field">
+              <span class="checkout-field-label">First name</span>
+              <span class="checkout-input">
+                <input type="text" id="first_name" name="first_name" maxlength="50" autocomplete="given-name" required>
+              </span>
+            </label>
+            <label class="checkout-field">
+              <span class="checkout-field-label">Last name</span>
+              <span class="checkout-input">
+                <input type="text" id="last_name" name="last_name" maxlength="50" autocomplete="family-name" required>
+              </span>
+            </label>
+          </div>
+
+          <label class="checkout-field">
+            <span class="checkout-field-label">Email</span>
+            <span class="checkout-input">
+              <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+              <input type="email" id="email" name="email" maxlength="60" value="<%= email %>" autocomplete="email" required>
+            </span>
+          </label>
+
+          <div class="checkout-field-row">
+            <label class="checkout-field">
+              <span class="checkout-field-label">Phone number</span>
+              <span class="checkout-input">
+                <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                <input type="tel" id="Phone" name="Phone" pattern="[0-9]{0,10}" maxlength="10" inputmode="numeric"
+                  placeholder="6045550101" title="Up to 10 digits, numbers only" autocomplete="tel-national" required>
+              </span>
+            </label>
+            <label class="checkout-field">
+              <span class="checkout-field-label">Birth date</span>
+              <span class="checkout-input">
+                <input type="date" id="date" name="date" autocomplete="bday" required>
+              </span>
+            </label>
+          </div>
+
+          <label class="checkout-field">
+            <span class="checkout-field-label">Home address</span>
+            <span class="checkout-input">
+              <span class="material-symbols-outlined" aria-hidden="true">home_pin</span>
+              <input type="text" id="Address" name="Address" maxlength="100" autocomplete="street-address" required>
+            </span>
+          </label>
+
+          <fieldset class="checkout-field owner-gender">
+            <legend class="checkout-field-label">Gender</legend>
+            <div class="owner-choice-group">
+              <label class="owner-choice">
+                <input type="radio" id="Male" name="Gender" value="Male" required>
+                <span>Male</span>
+              </label>
+              <label class="owner-choice">
+                <input type="radio" id="Female" name="Gender" value="Female">
+                <span>Female</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- 2. Your business -->
+      <article class="card-style station-card station-detail-card" data-reveal>
+        <header class="station-card-header">
+          <span class="station-card-avatar"><span class="material-symbols-outlined checkout-avatar-icon" aria-hidden="true">storefront</span></span>
+          <div class="station-card-title">
+            <span class="station-card-label">Step 2</span>
+            <h2 class="station-card-name">Your business</h2>
+          </div>
+        </header>
+
+        <div class="checkout-fields">
+          <label class="checkout-field">
+            <span class="checkout-field-label">Business name</span>
+            <span class="checkout-input">
+              <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+              <input type="text" id="Business_Name" name="Business_Name" maxlength="40" autocomplete="organization" required>
+            </span>
+          </label>
+
+          <label class="checkout-field">
+            <span class="checkout-field-label">Business address</span>
+            <span class="checkout-input">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <input type="text" id="Business_Address" name="Business_Address" maxlength="100" required>
+            </span>
+          </label>
+
+          <label class="checkout-field">
+            <span class="checkout-field-label">About your business</span>
+            <span class="checkout-input owner-textarea">
+              <textarea id="textArea" name="textArea" rows="4" maxlength="1000"
+                placeholder="Tell us about your business and the robot services you'll provide." required></textarea>
+            </span>
+          </label>
+        </div>
+
+        <button type="submit" class="station-card-select station-detail-btn checkout-submit owner-submit">
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>Submit application
+        </button>
+        <p class="owner-note">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          We'll email you once your application has been reviewed.
+        </p>
+      </article>
+    </form>
+  <% } %>
+</main>
+
+<script src="/reveal.js"></script>
 <%- include("templates/footer") %>

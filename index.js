@@ -808,12 +808,13 @@ app.get('/main', async (req, res) => {
     // Fetch services and stations data from database
     const services = await general.find({}).project({ _id: 1, name: 1, description: 1, background: 1, price: 1 }).toArray();
     const stations = await stationsCollection.find({}).toArray();
-    currentUserName = await userCollection.find({ username: req.session.username }).project({ username: 1, password: 1, _id: 1, user_type: 1, bookmarks: 1 }).toArray();
+    // Only what the page needs (never the password hash); local so requests don't share it
+    const currentUserName = await userCollection.find({ username: req.session.username }).project({ username: 1, _id: 1, user_type: 1, bookmarks: 1 }).toArray();
   
     var username = req.session.username;
 
     // Render to main.ejs with services, stations, and user name data.
-    res.render("main", { services, username, stations });
+    res.render("main", { services, username, stations, currentUserName });
 });
 
 //loads the checkout page and checks if remember is true to load the saved payment information
@@ -1104,10 +1105,10 @@ app.post('/resetPassword', async (req, res) => {
 app.get('/stations', async (req, res) => {
     try {
         const stations = await stationsCollection.find({}).toArray();
-        const users = await userCollection.find({}).toArray();
-        currentUserName = await userCollection.find({ username: req.session.username }).project({ username: 1, password: 1, _id: 1, user_type: 1, bookmarks: 1 }).toArray();
+        // Only what the page needs (never the password hash); local so requests don't share it
+        const currentUserName = await userCollection.find({ username: req.session.username }).project({ username: 1, _id: 1, user_type: 1, bookmarks: 1 }).toArray();
 
-        res.render("stations", { stations: stations, users: users, currentUserName: currentUserName, username: req.session.username });
+        res.render("stations", { stations: stations, currentUserName: currentUserName, username: req.session.username });
     } catch (error) {
         console.error("Error fetching stations:", error);
         res.status(500).send("Internal Server Error");
@@ -1138,10 +1139,10 @@ app.post('/editBookmark', async (req, res) => {
 app.get('/saved', async (req, res) => {
     try {
         const stations = await stationsCollection.find({}).toArray();
-        const users = await userCollection.find({}).toArray();
-        currentUserName = await userCollection.find({ username: req.session.username }).project({ username: 1, password: 1, _id: 1, user_type: 1, bookmarks: 1 }).toArray();
+        // Only what the page needs (never the password hash); local variable so requests don't share it
+        const currentUserName = await userCollection.find({ username: req.session.username }).project({ username: 1, _id: 1, bookmarks: 1 }).toArray();
 
-        res.render("saved", { stations: stations, users: users, currentUserName: currentUserName, username: req.session.username });
+        res.render("saved", { stations: stations, currentUserName: currentUserName, username: req.session.username });
     } catch (error) {
         console.error("Error fetching stations:", error);
         res.status(500).send("Internal Server Error");

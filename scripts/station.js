@@ -29,34 +29,20 @@ let serviceName = localStorage.getItem('ServiceName');
 
 
 }
+// Order button: enabled while robots are in stock (markup matches station.ejs / stations.css)
 if(station.robots_in_stock > 1) {
-document.getElementById('checkoutButton').innerHTML=`<a class="link-style" href="/checkout"> 
-            <span class="icon-container">
-            <p style="margin-bottom: 0">Order</p>
-            </span></a
-            >`
+   document.getElementById('checkoutButton').innerHTML = `<a class="station-card-select station-detail-btn" href="/checkout">
+            Order now<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>`;
 } else {
-   document.getElementById('checkoutButton').innerHTML=`<a class="link-style"> 
-   <span style="opacity:40%" class="icon-container">
-   <p style="margin-bottom: 0">Empty</p>
-   </span></a
-   >`;
+   document.getElementById('checkoutButton').innerHTML = `<span class="station-card-select station-detail-btn is-disabled" aria-disabled="true">
+            <span class="material-symbols-outlined" aria-hidden="true">block</span>Out of stock</span>`;
    document.getElementById('card-availability').innerHTML = "Out of Stock";
-   document.getElementById('card-availability').style.color = "red";   
+   document.getElementById('card-availability').classList.add('is-warning');
 }
 
+// Add button (business owners): disabled when the station is full
 if(station.robots_total_stock == 20) {
-   document.getElementById('addButton').innerHTML=`<a class="link-style"> 
-   <span style="opacity:40%" class="icon-container">
-   <p style="margin-bottom: 0">Full</p>
-   </span></a
-   >`
-   document.getElementById('card-availability').style.color = "red";  
-   }
-
-
-
-
-
-
-
+   document.getElementById('addButton').innerHTML = `<span class="station-card-action station-detail-btn is-disabled" aria-disabled="true">
+            <span class="material-symbols-outlined" aria-hidden="true">inventory</span>Station full</span>`;
+   document.getElementById('card-availability').classList.add('is-warning');
+}

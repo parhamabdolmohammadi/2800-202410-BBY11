@@ -1,22 +1,73 @@
 <%- include("templates/header") %>
+<link rel="stylesheet" href="/stations.css" />
 
-<div class="parent">
-  <div class="container-conf">
-    <div class="tracking-number-conf"><b>Transaction Number: <%= orderNumber %></b></div>
-    <div class="purchase-info-conf">
-        <p>Thank you for your addition!</p>
-        <p id="price">Price will be determined after your order has been processed</p>
-        <p>Estimated Delivery:2-5 business days</p>
-        <a
-        style="
-          padding: 7px;
-          border-radius: 100px;
-          background-color: #2b2f33;
-          text-decoration: none;
-        "
-        href="/main"
-        >Go to Main</a
-      >
+<!-- Robots added (business owners): same look as the order confirmation page -->
+<main class="station-detail confirm-page">
+  <div class="confirm-hero" data-reveal="zoom">
+    <span class="confirm-check" aria-hidden="true">
+      <span class="material-symbols-outlined">check</span>
+    </span>
+    <h1 class="stations-page-title">Thank you for your addition!</h1>
+    <p class="stations-page-subtitle supporting-text">Your robots have been added to the station.</p>
+  </div>
+
+  <article class="card-style station-card station-detail-card" data-reveal>
+    <header class="station-card-header">
+      <span class="station-card-avatar"><span class="material-symbols-outlined checkout-avatar-icon" aria-hidden="true">storefront</span></span>
+      <div class="station-card-title">
+        <span class="station-card-label">Business transaction</span>
+        <h2 class="station-card-name">Robots on their way to the station</h2>
+      </div>
+    </header>
+
+    <dl class="station-detail-list">
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">tag</span>Transaction number</dt>
+        <dd class="confirm-tracking">
+          <span id="tracking-number"><%= orderNumber %></span>
+          <button type="button" class="confirm-copy" id="copy-tracking" title="Copy transaction number" aria-label="Copy transaction number">
+            <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+          </button>
+        </dd>
+      </div>
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>Estimated delivery</dt>
+        <dd><span class="station-detail-distance">2–5 business days</span></dd>
+      </div>
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">payments</span>Payout</dt>
+        <dd class="biz-price-note">Set after your order has been processed</dd>
+      </div>
+    </dl>
+
+    <div class="station-detail-actions">
+      <div>
+        <a class="station-card-action station-detail-btn" href="/stations">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>View stations
+        </a>
+      </div>
+      <div>
+        <a class="station-card-select station-detail-btn" href="/main">
+          <span class="material-symbols-outlined" aria-hidden="true">home</span>Back to Home
+        </a>
+      </div>
     </div>
-</div>
+  </article>
+</main>
+
+<script>
+  // Copy transaction number
+  (function () {
+    const btn = document.getElementById('copy-tracking');
+    if (!btn || !navigator.clipboard) return;
+    btn.addEventListener('click', function () {
+      const icon = btn.querySelector('.material-symbols-outlined');
+      navigator.clipboard.writeText(document.getElementById('tracking-number').textContent.trim()).then(function () {
+        icon.textContent = 'check';
+        setTimeout(function () { icon.textContent = 'content_copy'; }, 1500);
+      });
+    });
+  })();
+</script>
+<script src="/reveal.js"></script>
 <%- include("templates/footer") %>

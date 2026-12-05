@@ -29,7 +29,7 @@ let total = parseFloat((parseFloat(servicePrice) + pst + gst).toFixed(2));
 
 document.getElementById('stationId').value = stationId;
 document.getElementById('stationID').value = stationId;
-document.getElementById('stationId').innerHTML = '<small style="font-size:8pt">' + stationId + '</small>';
+// (Station ID is kept hidden; it's only needed for the form)
 
 document.addEventListener('DOMContentLoaded', (event) => {
   const links = document.querySelectorAll('.dynamic-link');

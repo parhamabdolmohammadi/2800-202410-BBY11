@@ -1,24 +1,67 @@
 <%- include("templates/header") %>
+<link rel="stylesheet" href="/stations.css" />
 
-<div class="parent">
-  <div class="container-conf">
-    <div class="tracking-number-conf"><b>Tracking Number: <%= total ? orderNumber : '' %></b></div>
-    <div class="purchase-info-conf">
-        <p>Thank you for your purchase!</p>
-        <p id="service">Robo Service: Plumber 2.6</p>
-        <p id="price">Price: $19.99</p>
-        <p>Estimated Delivery: In 25 minutes</p>
-        <a
-        style="
-          padding: 7px;
-          border-radius: 100px;
-          background-color: #2b2f33;
-          text-decoration: none;
-        "
-        href="/main"
-        >Go to Main</a
-      >
+<!-- Order confirmation: same look as the Stations / Checkout pages -->
+<main class="station-detail confirm-page">
+  <div class="confirm-hero" data-reveal="zoom">
+    <span class="confirm-check" aria-hidden="true">
+      <span class="material-symbols-outlined">check</span>
+    </span>
+    <h1 class="stations-page-title">Thank you for your purchase!</h1>
+    <p class="stations-page-subtitle supporting-text">Your order is confirmed and a robot is getting ready.</p>
+  </div>
+
+  <article class="card-style station-card station-detail-card" data-reveal>
+    <header class="station-card-header">
+      <span class="station-card-avatar"><img src="/robot2.png" alt="" /></span>
+      <div class="station-card-title">
+        <span class="station-card-label">Order details</span>
+        <h2 class="station-card-name">Your robot is on its way</h2>
+      </div>
+    </header>
+
+    <dl class="station-detail-list">
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">tag</span>Tracking number</dt>
+        <dd class="confirm-tracking">
+          <span id="tracking-number"><%= total ? orderNumber : '' %></span>
+          <% if (total) { %>
+            <button type="button" class="confirm-copy" id="copy-tracking" title="Copy tracking number" aria-label="Copy tracking number">
+              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+            </button>
+          <% } %>
+        </dd>
+      </div>
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>Robo service</dt>
+        <!-- Filled in by confirmation.js -->
+        <dd id="service"></dd>
+      </div>
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Estimated delivery</dt>
+        <dd><span class="station-detail-distance">In 25 minutes</span></dd>
+      </div>
+      <div class="station-detail-row station-detail-price">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">payments</span>Total paid</dt>
+        <dd id="price"></dd>
+      </div>
+    </dl>
+
+    <div class="station-detail-actions">
+      <div>
+        <a class="station-card-action station-detail-btn" href="/history">
+          <span class="material-symbols-outlined" aria-hidden="true">history</span>View history
+        </a>
+      </div>
+      <div>
+        <a class="station-card-select station-detail-btn" href="/main">
+          <span class="material-symbols-outlined" aria-hidden="true">home</span>Back to Home
+        </a>
+      </div>
     </div>
-</div>
+  </article>
+</main>
+
 <script src="/confirmation.js"></script>
+<script src="/reveal.js"></script>
 <%- include("templates/footer") %>

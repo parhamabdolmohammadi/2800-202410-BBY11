@@ -1,291 +1,217 @@
-const content_container = document.querySelector('.content-container');
-const modal = document.getElementById('modal');
-const closeButton = document.querySelector('.close-button');
+/**
+ * Admin > Manage services.
+ * Talks to the existing routes:
+ *   POST /create  (FormData: name, description, price, image .png)
+ *   POST /update  (JSON: { modalId, updatedService: { name, description, price } })
+ *   POST /delete  (JSON: { cardName })
+ * Uses SweetAlert2 (loaded in header.ejs) for confirmations and toasts.
+ */
+const grid = document.getElementById('service-grid');
+const countEl = document.getElementById('service-count');
+const dialog = document.getElementById('service-dialog');
+const form = document.getElementById('service-form');
+const nameInput = document.getElementById('svc-name');
+const descInput = document.getElementById('svc-description');
+const priceInput = document.getElementById('svc-price');
+const imageInput = document.getElementById('svc-image');
+const imageField = document.getElementById('svc-image-field');
+const fileName = document.getElementById('svc-file-name');
+const errorEl = document.getElementById('svc-error');
 
-const modalName = document.getElementById('modal-name');
-const modalDescription = document.getElementById('modal-description');
-const modalPrice = document.getElementById('modal-price');
-const saveButton = document.getElementById('save-button');
-const cancelButton = document.getElementById('cancel-button');
+let editing = null; // the service being edited, or null when creating
 
-const createService = document.querySelector('.create-service')
-const deleteService = document.querySelector('.delete-service')
+const toast = (icon, title) => Swal.fire({
+    toast: true, position: 'top-end', icon, title,
+    showConfirmButton: false, timer: 1800, timerProgressBar: true
+});
 
-const createContainer = document.querySelector('.create-container')
-const cancelButtonForCreate = document.getElementById('cancel-button-create')
-const createButton = document.getElementById('create-button')
-
-const createdPopUp = document.querySelector('#created')
-const deleteButton = document.querySelector('.delete-service')
-const invalid = document.querySelector('#invalid')
-
-const deletedPopUp = document.querySelector('#deleted')
-const priceInvalid = document.querySelector('#priceInvalid')
-let modalId;
-
-document.addEventListener('DOMContentLoaded', () => {
-    createCards(services)
-})
-
-
-// Create a card that contains name, description, and price 
-// The values are received from index.js
-function createCards(services) {
-
-    services.forEach((service, index) => {
-        const serviceCard = document.createElement('div')
-        serviceCard.classList.add('serviceCard')
-
-        const serviceName = document.createElement('div')
-        serviceName.classList.add('serviceName')
-
-        const serviceDes = document.createElement('div')
-        serviceDes.classList.add('serviceDes')
-
-        const servicePrice = document.createElement('div')
-        servicePrice.classList.add('servicePrice')
-
-
-        serviceName.textContent = service.name
-        serviceDes.textContent = service.description
-        servicePrice.textContent = service.price
-
-        serviceCard.addEventListener('click', () => {
-            openModal(service, index);
-        })
-
-        serviceCard.appendChild(serviceName)
-        serviceCard.appendChild(serviceDes)
-        serviceCard.appendChild(servicePrice)
-
-        content_container.appendChild(serviceCard)
-    })
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
 }
 
-
-// 
-let currentServiceIndex = null;
-
-
-// This is for updating service information 
-function openModal(service, index) {
-    modal.style.display = 'block';
-    modalName.textContent = document.querySelectorAll('.serviceName')[index].textContent
-    modalDescription.textContent = document.querySelectorAll('.serviceDes')[index].textContent
-    modalPrice.textContent = document.querySelectorAll('.servicePrice')[index].textContent
-    currentServiceIndex = index;
-    modalId = service._id
-
+function icon(name) {
+    const span = el('span', 'material-symbols-outlined', name);
+    span.setAttribute('aria-hidden', 'true');
+    return span;
 }
 
-function closeModal() {
-    modal.style.display = 'none';
+function formatPrice(value) {
+    const n = Number(value);
+    return isNaN(n) ? value : '$' + n.toFixed(2);
 }
 
+/* ---------- Cards ---------- */
+function renderCards() {
+    grid.innerHTML = '';
+    countEl.textContent = services.length;
 
-
-closeButton.addEventListener('click', closeModal);
-cancelButton.addEventListener('click', closeModal);
-
-saveButton.addEventListener('click', () => {
-    if (currentServiceIndex !== null) {
-        const updatedService = {
-            name: modalName.textContent,
-            description: modalDescription.textContent,
-            price: modalPrice.textContent
-        };
-        updateServiceCard(currentServiceIndex, updatedService);
-        closeModal();
-
-        // Generated by chat gpt 3.5
-        //@author https://chat.openai.com/
-        fetch('/update', {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ modalId, updatedService }),
-        })
+    if (services.length === 0) {
+        const empty = el('article', 'card-style station-card station-detail-card owner-status svc-empty');
+        const badge = el('span', 'owner-status-icon');
+        badge.appendChild(icon('category'));
+        empty.append(badge, el('h2', 'owner-status-title', 'No services yet'),
+            el('p', 'owner-status-text supporting-text', 'Add your first service to show it on the Home page.'));
+        grid.appendChild(empty);
+        return;
     }
-});
 
-window.addEventListener('click', (event) => {
-    if (event.target === modal) {
-        closeModal();
+    services.forEach((service, i) => {
+        const card = el('article', 'card-style station-card svc-card');
+        card.style.animationDelay = (i * 50) + 'ms';
+
+        const pic = el('div', 'svc-pic');
+        if (service.background) pic.style.backgroundImage = `url("${encodeURI(service.background)}")`;
+        else pic.appendChild(icon('smart_toy'));
+        pic.appendChild(el('span', 'svc-price', formatPrice(service.price)));
+        card.appendChild(pic);
+
+        const body = el('div', 'svc-body');
+        body.appendChild(el('h2', 'svc-name', service.name));
+        body.appendChild(el('p', 'svc-desc', service.description));
+
+        const actions = el('div', 'svc-actions');
+        const edit = el('button', 'station-card-action');
+        edit.type = 'button';
+        edit.append(icon('edit'), document.createTextNode('Edit'));
+        edit.addEventListener('click', () => openDialog(service));
+
+        const del = el('button', 'station-card-action svc-delete');
+        del.type = 'button';
+        del.append(icon('delete'), document.createTextNode('Delete'));
+        del.addEventListener('click', () => confirmDelete(service));
+
+        actions.append(edit, del);
+        body.appendChild(actions);
+        card.appendChild(body);
+        grid.appendChild(card);
+    });
+}
+
+/* ---------- Add / edit dialog ---------- */
+function openDialog(service) {
+    editing = service || null;
+    form.reset();
+    errorEl.hidden = true;
+    fileName.textContent = 'Choose a PNG image';
+
+    document.getElementById('svc-dialog-label').textContent = editing ? 'Edit service' : 'New service';
+    document.getElementById('svc-dialog-title').textContent = editing ? editing.name : 'Add service';
+    document.getElementById('svc-save-label').textContent = editing ? 'Save changes' : 'Create';
+    imageField.hidden = !!editing; // the update route doesn't change pictures
+
+    if (editing) {
+        nameInput.value = editing.name;
+        descInput.value = editing.description;
+        priceInput.value = editing.price;
     }
-});
-
-// instead of re-creating all the cards, change the portion
-function updateServiceCard(index, updatedService) {
-
-    const card = content_container.children[index];
-
-    console.log(card);
-    card.querySelector('.serviceName').textContent = updatedService.name;
-    card.querySelector('.serviceDes').textContent = updatedService.description;
-    card.querySelector('.servicePrice').textContent = updatedService.price;
+    dialog.showModal();
+    nameInput.focus();
 }
 
-createService.addEventListener('mouseenter', function () {
-    this.textContent = 'Create';
-    this.classList.add('expand')
-});
-
-createService.addEventListener('mouseleave', function () {
-    this.textContent = '+';
-    this.classList.remove('expand')
-});
-
-deleteService.addEventListener('mouseenter', function () {
-    this.textContent = 'Delete';
-    this.classList.add('expand')
-});
-
-deleteService.addEventListener('mouseleave', function () {
-    this.textContent = '-';
-    this.classList.remove('expand')
-});
-
-
-function openCreateForm() {
-    createContainer.style.display = 'block'
+function closeDialog() {
+    dialog.close();
 }
 
-function closeCreateForm() {
-    createContainer.style.display = 'none'
+function showError(message) {
+    errorEl.textContent = message;
+    errorEl.hidden = false;
 }
 
-createService.addEventListener('click', () => {
-    if (createContainer.style.display == 'block') {
-        closeCreateForm()
+imageInput.addEventListener('change', () => {
+    fileName.textContent = imageInput.files[0] ? imageInput.files[0].name : 'Choose a PNG image';
+});
+
+document.getElementById('open-create').addEventListener('click', () => openDialog(null));
+document.getElementById('svc-close').addEventListener('click', closeDialog);
+document.getElementById('svc-cancel').addEventListener('click', closeDialog);
+// Click on the dark backdrop closes the dialog
+dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(); });
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    const description = descInput.value.trim();
+    const price = priceInput.value.trim();
+
+    if (!name || !description || !price) return showError('Please fill in all fields.');
+    if (isNaN(parseFloat(price)) || parseFloat(price) < 0) return showError('Price must be a number.');
+
+    if (editing) {
+        await saveEdit(name, description, price);
     } else {
-
-        openCreateForm()
+        const image = imageInput.files[0];
+        if (!image) return showError('Please choose a picture.');
+        if (image.type !== 'image/png') return showError('Only .png pictures are accepted.');
+        await create(name, description, price, image);
     }
+});
 
-})
-
-cancelButtonForCreate.addEventListener('click', () => {
-    closeCreateForm()
-})
-
-// when create button is clicked, new service will be created 
-//Generated by chat gpt 3.5
-// @author https://chat.openai.com/
-createButton.addEventListener('click', () => {
-    closeCreateForm()
-    const name = document.getElementById('name').value
-    const description = document.getElementById('description').value
-    const price = document.getElementById('price').value
-
-    if (isNaN(parseFloat(price))) {
-
-        priceInvalid.style.display = 'block';
-        setTimeout(() => {
-            priceInvalid.style.display = 'none';
-        }, 1500);
-        closeCreateForm()
-        return
-    }
-    const imageFile = document.getElementById('image')
-
-    const image = imageFile.files[0]
-
+async function create(name, description, price, image) {
     const formData = new FormData();
     formData.append('name', name);
     formData.append('description', description);
     formData.append('price', price);
-    formData.append('image', image); // Append the file object itself
-
-    fetch('/create', {
-        method: 'POST',
-        body: formData,
-    })
-        .then(response => {
-            if (response.status === 400) {
-                invalid.style.display = 'block';
-                setTimeout(() => {
-                    invalid.style.display = 'none';
-                }, 1500);
-                return response.json().then(data => {
-                    throw new Error(data.message);
-                });
-            } else if (response.status === 200) {
-                return response.json();
-            } else {
-
-                throw new Error('Unexpected response from server');
-            }
-        })
-        .then(data => {
-
-            if (data.message === 'Entry created successfully.') {
-
-                closeCreateForm();
-                createdPopUp.style.display = 'block';
-                setTimeout(() => {
-                    createdPopUp.style.display = 'none';
-                }, 1500);
-                setTimeout(() => {
-                    location.reload()
-                }, 1000);
-
-            } else {
-
-                console.error('Unexpected message from server:', data.message);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-        });
-
-
-})
-
-deleteButton.addEventListener('click', () => {
-    closeCreateForm()
-})
-
-let deleteButtonClicked = false;
-
-deleteService.addEventListener('click', () => {
-    if (!deleteButtonClicked) {
-        const cards = document.querySelectorAll('.serviceCard');
-        cards.forEach((card) => {
-            const deleteButtonForEntry = document.createElement('div');
-            deleteButtonForEntry.classList.add('deleteButtonForEntry')
-            deleteButtonForEntry.textContent = 'Delete'
-            deleteButtonForEntry.addEventListener('click', () => {
-                const previousCard = deleteButtonForEntry.previousElementSibling;
-
-                const cardName = previousCard.querySelector('.serviceName').textContent
-                fetch('/delete', {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ cardName }),
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data.message);
-                        deletedPopUp.style.display = 'block';
-                        setTimeout(() => {
-                            deletedPopUp.style.display = 'none';
-                        }, 1500);
-                        setTimeout(() => {
-                            location.reload()
-                        }, 1000);
-                    })
-            })
-            card.insertAdjacentElement('afterend', deleteButtonForEntry);
-            deleteButtonClicked = true;
-        });
-    } else {
-        document.querySelectorAll('.deleteButtonForEntry').forEach(button => {
-            button.remove()
-        })
-        deleteButtonClicked = false;
+    formData.append('image', image);
+    try {
+        const res = await fetch('/create', { method: 'POST', body: formData });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return showError(data.message || 'Could not create the service.');
+        closeDialog();
+        toast('success', 'Service created');
+        setTimeout(() => location.reload(), 900); // reload to get the new id and picture
+    } catch (err) {
+        showError('Network error, please try again.');
     }
+}
 
-})
+async function saveEdit(name, description, price) {
+    const updatedService = { name, description, price };
+    try {
+        const res = await fetch('/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ modalId: editing._id, updatedService }),
+        });
+        if (!res.ok) return showError('Could not save the changes.');
+        Object.assign(editing, updatedService);
+        closeDialog();
+        renderCards();
+        toast('success', 'Changes saved');
+    } catch (err) {
+        showError('Network error, please try again.');
+    }
+}
+
+/* ---------- Delete ---------- */
+async function confirmDelete(service) {
+    const result = await Swal.fire({
+        icon: 'warning',
+        title: 'Delete "' + service.name + '"?',
+        text: 'Customers will no longer be able to order this service.',
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+        confirmButtonColor: '#c62828',
+        cancelButtonColor: '#5c636a',
+        reverseButtons: true,
+    });
+    if (!result.isConfirmed) return;
+
+    try {
+        const res = await fetch('/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cardName: service.name }),
+        });
+        if (!res.ok) throw new Error();
+        services.splice(services.indexOf(service), 1);
+        renderCards();
+        toast('success', 'Service deleted');
+    } catch (err) {
+        toast('error', 'Could not delete the service');
+    }
+}
+
+renderCards();

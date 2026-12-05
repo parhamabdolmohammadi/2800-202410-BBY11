@@ -1,44 +1,54 @@
 <%- include("templates/header") %>
-<body>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      var link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = "/bussinessOwnerSignupConfirmation.css";
-      document.head.appendChild(link);
+<link rel="stylesheet" href="/stations.css" />
 
-      var link2 = document.createElement("link");
-      link2.rel = "stylesheet";
-      link2.href =
-        "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
-      link2.integrity =
-        "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH";
-      link2.crossOrigin = "anonymous";
-      document.head.appendChild(link2);
-    });
-  </script>
-  <div class="parent">
-    <div class="container-conf">
-      <div class="tracking-number-conf"><b>Request Submitted!!</b></div>
-      <div class="purchase-info-conf">
-        <p>Thank you<span></span>!!!</p>
-
-        <p>We will process and reach out to you Soon.</p>
-        <p>More Information contact: parham.abdo@gmail.com</p>
-        <br />
-        <a
-          style="
-            padding: 7px;
-            border-radius: 100px;
-            background-color: #2b2f33;
-            text-decoration: none;
-          "
-          href="/main"
-          >Go to Main</a
-        >
-      </div>
-    </div>
+<!-- Business owner request submitted: same look as the order confirmation page -->
+<main class="station-detail confirm-page">
+  <div class="confirm-hero" data-reveal="zoom">
+    <span class="confirm-check" aria-hidden="true">
+      <span class="material-symbols-outlined">check</span>
+    </span>
+    <h1 class="stations-page-title">Request submitted!</h1>
+    <p class="stations-page-subtitle supporting-text">Thank you<%= locals.username ? ', ' + username : '' %>. We'll review your application and reach out soon.</p>
   </div>
 
-  <%- include("templates/footer") %>
-</body>
+  <article class="card-style station-card station-detail-card" data-reveal>
+    <header class="station-card-header">
+      <span class="station-card-avatar"><span class="material-symbols-outlined checkout-avatar-icon" aria-hidden="true">storefront</span></span>
+      <div class="station-card-title">
+        <span class="station-card-label">Business owner application</span>
+        <h2 class="station-card-name">What happens next</h2>
+      </div>
+    </header>
+
+    <dl class="station-detail-list">
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">assignment_turned_in</span>Status</dt>
+        <dd><span class="station-detail-distance">In review</span></dd>
+      </div>
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">mark_email_read</span>Confirmation</dt>
+        <dd>Sent to your email</dd>
+      </div>
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">support_agent</span>Questions?</dt>
+        <dd><a class="owner-contact-link" href="mailto:parham.abdo@gmail.com">parham.abdo@gmail.com</a></dd>
+      </div>
+    </dl>
+
+    <div class="station-detail-actions">
+      <div>
+        <a class="station-card-action station-detail-btn" href="/stations">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>View stations
+        </a>
+      </div>
+      <div>
+        <a class="station-card-select station-detail-btn" href="/main">
+          <span class="material-symbols-outlined" aria-hidden="true">home</span>Back to Home
+        </a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<script src="/reveal.js"></script>
+<%- include("templates/footer") %>

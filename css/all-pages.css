@@ -17,6 +17,26 @@ html {
   flex: 1;
 }
 
+/* Form / card pages (everything except both home pages and Stations, see header.ejs):
+   fill the screen below the navbar and center the content vertically.
+   Pages taller than the screen just scroll as usual. */
+#content-and-footer-flex-container.page-centered {
+  min-height: calc(100vh - var(--header-space, 56px));
+}
+
+.page-centered #all-pages-content-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem 0;
+}
+
+/* The redesigned pages added top space to clear the navbar; centering handles that now */
+.page-centered .stations-page-header,
+.page-centered .confirm-page {
+  margin-top: 0;
+}
+
 /* ==========================================================
    Metallic gray theme
    Palette (dark -> light):

@@ -1,35 +1,47 @@
 <%- include("templates/header") %>
-    <div class="top-container">
-        <header style="text-align: center;
-margin-top: 1rem;
-color: #2b2f33;">
- <h1 style="margin-left:0px">Order History</h1>
- <p>You can view lists of your active & past orders to keep track of what you have purchased</p>
- <p id="not-available" style="color: red;"> 
-    Currently you don't have any history to display.</p>
+<link rel="stylesheet" href="/stations.css" />
+
+<!-- Order history: same look as the Stations / Checkout pages -->
+<header class="stations-page-header" data-reveal>
+  <span class="stations-page-eyebrow">
+    <span class="material-symbols-outlined" aria-hidden="true">history</span>
+    History
+  </span>
+  <h1 class="stations-page-title">Order History</h1>
+  <p class="stations-page-subtitle supporting-text">Keep track of your active and past robot orders.</p>
 </header>
-    </div>
-    <div class="content-container">
-        <div class="order-types">
-            <span id="active-orders" class="orders-btn ">Active Orders (<span id="active-orders-number"></span>)</span>
-            <span id="past-orders" class="orders-btn">Past Orders (<span id="past-orders-number"></span>)</span>
-        </div>
-        <div class="history-content">
-        </div>
-    </div>
 
+<main class="station-detail history-page" data-reveal>
+  <!-- Tabs (history.js switches between them) -->
+  <div class="history-tabs" role="tablist" aria-label="Orders">
+    <button type="button" id="active-orders" class="history-tab" role="tab">
+      <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+      Active <span class="history-tab-count" id="active-orders-number">0</span>
+    </button>
+    <button type="button" id="past-orders" class="history-tab" role="tab">
+      <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+      Past <span class="history-tab-count" id="past-orders-number">0</span>
+    </button>
+  </div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            var link = document.createElement("link");
-            link.rel = "stylesheet";
-            link.href = "/history.css";
-            document.head.appendChild(link);
-        });
-    </script>
-    <script>
-        const history = <%- JSON.stringify(history) %>;
-        const historyUrl = <%- JSON.stringify(historyUrl) %>;
-    </script>
-    <script defer src="history.js"></script>
-    <%- include('templates/footer') %>
+  <!-- Order cards are built by history.js -->
+  <div class="history-content" aria-live="polite"></div>
+
+  <!-- Shown when the selected tab has no orders -->
+  <article class="card-style station-card station-detail-card owner-status history-empty" id="not-available" hidden>
+    <span class="owner-status-icon"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
+    <h2 class="owner-status-title" id="history-empty-title">No orders yet</h2>
+    <p class="owner-status-text supporting-text" id="history-empty-text">When you order a robot, it will show up here.</p>
+    <a class="station-card-select station-detail-btn history-empty-btn" href="/main#services">
+      <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>Browse services
+    </a>
+  </article>
+</main>
+
+<script>
+  const history = <%- JSON.stringify(history) %>;
+  const historyUrl = <%- JSON.stringify(historyUrl) %>;
+</script>
+<script defer src="/history.js"></script>
+<script src="/reveal.js"></script>
+<%- include('templates/footer') %>
