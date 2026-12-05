@@ -106,3 +106,369 @@ body {
     border-color: #7f868d;
     box-shadow: 0 0 0 0.25rem rgba(92, 99, 106, 0.25);
 }
+
+/* ==========================================================
+   RoboRental popups (scripts/popup.js) - replaces SweetAlert
+   ========================================================== */
+.rr-popup {
+  width: min(400px, calc(100vw - 32px));
+  padding: 30px 26px 24px;
+  border: 1px solid #d3d6da;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #eceef0 0%, #e2e5e8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 24px 60px rgba(30, 33, 36, 0.35);
+  text-align: center;
+  overflow: hidden;
+  animation: rr-popup-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.rr-popup::backdrop {
+  background: rgba(30, 33, 36, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.rr-popup.is-closing {
+  animation: rr-popup-out 0.16s ease forwards;
+}
+
+@keyframes rr-popup-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rr-popup-out {
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+/* Round icon: dark metal, red for errors / dangerous actions */
+.rr-popup-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 16px rgba(43, 47, 51, 0.28),
+    0 0 0 7px rgba(92, 99, 106, 0.12);
+  animation: rr-popup-icon-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
+}
+
+.rr-popup-icon .material-symbols-outlined {
+  color: #fff;
+  font-size: 34px;
+  font-variation-settings: 'wght' 600;
+}
+
+.rr-popup-icon.is-error,
+.rr-popup.is-danger .rr-popup-icon {
+  background: linear-gradient(180deg, #d84343 0%, #b71c1c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px rgba(183, 28, 28, 0.3),
+    0 0 0 7px rgba(198, 40, 40, 0.12);
+}
+
+@keyframes rr-popup-icon-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.rr-popup-title {
+  margin: 0 0 6px;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2b2f33;
+}
+
+.rr-popup-text {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: #5f6469;
+}
+
+.rr-popup-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.rr-popup-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: filter 0.2s ease, background-color 0.2s ease, transform 0.1s ease;
+}
+
+.rr-popup-btn:active {
+  transform: scale(0.96);
+}
+
+.rr-popup-btn:focus-visible {
+  outline: 2px solid #5c636a;
+  outline-offset: 2px;
+}
+
+.rr-popup-btn-ghost {
+  border: 1px solid #c3c8cd;
+  background: #fff;
+  color: #3a3f44;
+}
+
+.rr-popup-btn-ghost:hover {
+  background: #eeeff1;
+}
+
+.rr-popup-btn-primary,
+.rr-popup-btn-danger {
+  border: 0;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(43, 47, 51, 0.3);
+}
+
+.rr-popup-btn-primary {
+  background: var(--metal-sheen-dark, #3a3f44);
+}
+
+.rr-popup-btn-danger {
+  background: linear-gradient(180deg, #d84343 0%, #b71c1c 100%);
+}
+
+.rr-popup-btn-primary:hover,
+.rr-popup-btn-danger:hover {
+  filter: brightness(1.12);
+}
+
+/* Bar that shrinks while an auto-closing popup counts down */
+.rr-popup-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: #5c636a;
+  transform-origin: left;
+  animation: rr-popup-timer linear forwards;
+}
+
+@keyframes rr-popup-timer {
+  to { transform: scaleX(0); }
+}
+
+/* Toasts (small notes in the top-right corner) */
+.rr-toast-stack {
+  position: fixed;
+  top: calc(var(--header-space, 56px) + 16px);
+  right: 16px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.rr-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 999px;
+  border: 1px solid #d3d6da;
+  background: linear-gradient(180deg, #f1f2f3 0%, #e2e5e8 100%);
+  box-shadow: 0 10px 28px rgba(30, 33, 36, 0.22);
+  color: #2b2f33;
+  font-weight: 600;
+  animation: rr-toast-in 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.rr-toast.is-closing {
+  animation: rr-toast-out 0.25s ease forwards;
+}
+
+.rr-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--metal-sheen-dark, #3a3f44);
+}
+
+.rr-toast-icon.is-error {
+  background: #c62828;
+}
+
+.rr-toast-icon .material-symbols-outlined {
+  color: #fff;
+  font-size: 18px;
+  font-variation-settings: 'wght' 600;
+}
+
+@keyframes rr-toast-in {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rr-toast-out {
+  to { opacity: 0; transform: translateX(30px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-popup,
+  .rr-popup-icon,
+  .rr-toast {
+    animation: none;
+  }
+}
+
+/* ---------- Form popups (Edit profile / Edit password, scripts/account-popups.js) ---------- */
+.rr-popup.rr-popup-form {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.rr-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #5f6469;
+  transition: background-color 0.2s ease;
+}
+
+.rr-popup-close:hover {
+  background: #d3d6da;
+  color: #2b2f33;
+}
+
+.rr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.rr-field {
+  display: block;
+  margin: 0;
+}
+
+.rr-field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #50555a;
+}
+
+.rr-field-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 6px 0 14px;
+  border-radius: 12px;
+  border: 1px solid #c3c8cd;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rr-field-box:focus-within {
+  border-color: #5c636a;
+  box-shadow: 0 0 0 3px rgba(92, 99, 106, 0.18);
+}
+
+.rr-field-box > .material-symbols-outlined {
+  font-size: 20px;
+  color: #80858a;
+}
+
+.rr-field-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #2b2f33;
+  font-size: 1rem;
+}
+
+.rr-field-eye {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b7075;
+}
+
+.rr-field-eye:hover {
+  background: #eeeff1;
+}
+
+.rr-field-eye .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.rr-field-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: #80858a;
+}
+
+.rr-form-error {
+  display: flex;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #c62828;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.rr-form-error[hidden] {
+  display: none;
+}
+
+.rr-form .rr-popup-actions {
+  margin-top: 6px;
+}
+
+/* Saving... */
+.rr-popup-btn.is-loading {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* Wrong password etc: small shake */
+.rr-popup.is-shaking {
+  animation: rr-popup-shake 0.35s ease;
+}
+
+@keyframes rr-popup-shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}

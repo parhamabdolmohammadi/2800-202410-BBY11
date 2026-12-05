@@ -119,7 +119,7 @@ function openPhoneCall(phoneNumber) {
      link.click();
    } else {
      // If not supported, display an error message
-     alert('Your browser does not support phone call functionality.');
+     Popup.alert({ icon: "phone_disabled", title: "Can't place calls", text: "Your browser doesn't support phone calls." });
    }
  } 
 
@@ -131,19 +131,9 @@ function updateBookmark1(id, isBookmarked) {
 
 
   if (isBookmarked) {
-   Swal.fire({
-      icon: "error",
-      text: "Bookmark Removed",
-      showConfirmButton: false,
-   });
+   Popup.toast("bookmark_remove", "Bookmark removed");
   } else {
-   Swal.fire({
-      position: "middle",
-      icon: "success",
-      title: "Bookmarked",
-      showConfirmButton: false,
-      timer: 1500
-   });
+   Popup.toast("bookmark_added", "Station bookmarked");
   }
 
 

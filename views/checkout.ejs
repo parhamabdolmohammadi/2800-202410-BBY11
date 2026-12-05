@@ -150,9 +150,9 @@
     <script src="/reveal.js"></script>
     <script>
         <% if (query.error==="emptypp") { %>
-          alert('Please enter a valid email');
+          Popup.alert({ icon: 'error', title: 'Check your PayPal email', text: 'Please enter a valid email address.' });
         <% } else if (query.error==="emptycc") {%>
-            alert('Please fill out all fields');
+            Popup.alert({ icon: 'error', title: 'Missing card details', text: 'Please fill out all card fields.' });
         <% } %>
       </script>
 

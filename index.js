@@ -257,18 +257,15 @@ app.get('/setting', (req, res) => {
     res.redirect('/main');
 });
 
-// Edit profile just takes id email and username to display on page
-app.get('/edit-profile', async (req, res) => {
-    let id = await req.session._id;
-    let email = await req.session.email;
-    let unencryptedEmail = CryptoJS.AES.decrypt(email, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
-    res.render("edit-profile", { name: req.session.username, email: unencryptedEmail, userId: id, username: req.session.username });
+// Edit profile / password are popups now (scripts/account-popups.js); old links go Home.
+app.get(['/edit-profile', '/edit-password'], (req, res) => {
+    res.redirect('/main');
 });
 
-
-//Route to edit password
-app.get('/edit-password', (req, res) => {
-    res.render("edit-password", { username: req.session.username });
+// Current username + email, used to fill in the Edit profile popup
+app.get('/profile', sessionValidation, (req, res) => {
+    const email = CryptoJS.AES.decrypt(req.session.email, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
+    res.json({ username: req.session.username, email });
 });
 
 
@@ -420,339 +417,79 @@ app.get("/loginSubmit", (req, res) => {
     res.render("loginSubmit", { username: req.session.username });
 });
 
-//This code snippet has been generated with the help of ChatGPT
-//Source: https://chatgpt.com/
-app.post('/updateProfile', async (req, res) => {
-    const { username, email } = req.body;
-    var encryptedEmail = CryptoJS.AES.encrypt(email, key, { iv: iv }).toString();
-    const userId = new ObjectId(req.session._id); // Replace with actual user ID (e.g., from session)
-    const MONGODB_URI = 'mongodb+srv://Seohyeon:Qkrtjgus8663!@atlascluster.u56alig.mongodb.net/AtlasCluster?retryWrites=true&w=majority';
-    const client = new MongoClient(MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true });
+// Update username + email (Edit profile popup). Replies with JSON { message } for the popup.
+app.post('/updateProfile', sessionValidation, async (req, res) => {
+    const username = (req.body.username || '').trim();
+    const email = (req.body.email || '').trim();
+
+    // Same rules as signup (signup-joi-schema.js)
+    const { signupSchema } = include('signup-joi-schema');
+    const check = signupSchema.extract('username').validate(username).error
+        || signupSchema.extract('email').validate(email).error;
+    if (check) {
+        return res.status(400).json({ message: check.message.replace('"value" ', '') });
+    }
 
     try {
-        await client.connect();
-        console.log('Connected to MongoDB');
+        const userId = new ObjectId(req.session._id);
+        const encryptedEmail = CryptoJS.AES.encrypt(email, key, { iv: iv }).toString();
 
-        const database = client.db('AtlasCluster'); // Use the database name directly
-        const collection = database.collection('users'); // Use the collection name directly
-
-        // Ensure email is not empty before updating
-        if (!email || !username) {
-            console.log('Invalid username or email.');
-            return res.status(400).send('Invalid username or email.');
+        // The email is used to log in, so it must not belong to another account
+        const emailOwner = await userCollection.findOne({ email: encryptedEmail, _id: { $ne: userId } }, { projection: { _id: 1 } });
+        if (emailOwner) {
+            return res.status(409).json({ message: 'That email is already used by another account.' });
         }
 
-        const result = await collection.updateOne(
-            { _id: userId },
-            { $set: { username: username, email: encryptedEmail } }
-        );
-
-        if (result.matchedCount > 0) {
-            console.log('Successfully updated user profile.');
-
-            // Encrypt the email before storing it in the session
-            const encryptedEmail = CryptoJS.AES.encrypt(email, key, { iv: iv }).toString();
-
-            // Update session data with new username and email
-            req.session.username = username;
-            req.session.email = encryptedEmail;
-
-            console.log("Session updated with email: " + req.session.email);
-
-            res.redirect('/edit-profile'); // Redirect to settings or a confirmation page
-        } else {
-            console.log('User not found.');
-            res.status(404).send('User not found.');
+        const result = await userCollection.updateOne({ _id: userId }, { $set: { username, email: encryptedEmail } });
+        if (result.matchedCount === 0) {
+            return res.status(404).json({ message: 'User not found.' });
         }
+
+        req.session.username = username;
+        req.session.email = encryptedEmail;
+        res.json({ message: 'Profile updated.', username });
     } catch (err) {
-        console.error('An error occurred while updating the user profile:', err);
-        res.status(500).send('Internal Server Error');
-    } finally {
-        await client.close();
+        console.error('Error updating profile:', err);
+        res.status(500).json({ message: 'Something went wrong, please try again.' });
     }
 });
 
-//This code snippet has been generated with the help of ChatGPT
-//Source: https://chatgpt.com/
-app.post('/updatePassword', async (req, res) => {
+// Change password (Edit password popup). Replies with JSON { message } for the popup.
+app.post('/updatePassword', sessionValidation, async (req, res) => {
     const { currentPassword, newPassword, confirmNewPassword } = req.body;
-    const userId = new ObjectId(req.session._id); // Replace with actual user ID (e.g., from session)
-    const MONGODB_URI = 'mongodb+srv://Seohyeon:Qkrtjgus8663!@atlascluster.u56alig.mongodb.net/AtlasCluster?retryWrites=true&w=majority';
-    const client = new MongoClient(MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true });
 
-    if (newPassword !== confirmNewPassword || newPassword === "" || confirmNewPassword === "") {
-        return res.status(400).send(`
-        <!DOCTYPE html>
-        <html lang="en">
+    if (!currentPassword || !newPassword || !confirmNewPassword) {
+        return res.status(400).json({ message: 'Please fill in all fields.' });
+    }
+    if (newPassword !== confirmNewPassword) {
+        return res.status(400).json({ message: 'The new passwords do not match.' });
+    }
 
-        <head>
-        <meta charset="UTF-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>RoboRental</title>
-
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-        <link rel="manifest" href="/site.webmanifest">
-        <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-        <meta name="msapplication-TileColor" content="#da532c">
-        <meta name="theme-color" content="#ffffff">
-
-        <link href="/img/favicon.ico" rel="icon" type="image/x-icon" />
-
-        <!-- Bootstrap Library-->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-        
-        <!-- Icon Libraries -->
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-        
-        <!-- CSS files -->
-        <link href= "/all-pages.css" rel="stylesheet">
-        <link href="/header.css" rel="stylesheet">
-        <link href="/footer.css" rel="stylesheet">
-        <link href="/confirmation.css" rel="stylesheet">
-        <link href="/form-inputs.css" rel="stylesheet">
-        <link href="/icons.css" rel="stylesheet">
-        <link href="/main.css" rel="stylesheet">
-        <link href="/index.css" rel="stylesheet">
-        <link href="/signup-login.css" rel="stylesheet">
-        <link href="/buttons.css" rel="stylesheet">
-        <link href="/search-bar.css" rel="stylesheet">
-        <link href="/setting.css" rel="stylesheet">
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <style>
-            .active {
-            background-color: #003249 !important;
-            color: white !important;
-            }
-
-            .active:hover {
-
-            color: silver !important;
-            }
-
-            @media screen and (max-width: 767.5px) {
-            
-            .span-header {
-                position: relative;
-                top: 5px;
-            }
-            }
-    </style>
-    </head>
-    <body>
-        <div id="content-and-footer-flex-container">
-            <!-- Start of flexbox container to make the main content container fill all of the space after header and before footer -->
-            <div id="all-pages-content-container"> <!-- Start of main content -->
-            <div>
-        </div>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script>
-            Swal.fire({
-                icon: 'error',
-                title: 'Error!',
-                text: "New password and confirm new password do not match or cannot be empty",
-                showConfirmButton: false,
-                footer: '<a href="/edit-password" style="display: inline-block; padding: 10px 20px; background-color: #003249; color: white; text-decoration: none; border-radius: 5px; transition: background-color 0.3s ease;">Try Again</a>'
-            });
-        </script>
-    </body>
-</html>
-        `);
+    // Same rules as signup (signup-joi-schema.js)
+    const { signupSchema } = include('signup-joi-schema');
+    const weak = signupSchema.extract('password').validate(newPassword).error;
+    if (weak) {
+        return res.status(400).json({ message: weak.message.replace('"value" ', '') });
     }
 
     try {
-        await client.connect();
-        console.log('Connected to MongoDB');
-
-        const database = client.db('AtlasCluster');
-        const collection = database.collection('users');
-
-        // Find the user by ID
-        const user = await collection.findOne({ _id: userId });
-
+        const userId = new ObjectId(req.session._id);
+        const user = await userCollection.findOne({ _id: userId }, { projection: { password: 1 } });
         if (!user) {
-            return res.status(404).send(`
-            <div style="margin-top: 50px; display: flex; justify-content: center; align-items: center;">
-            <div style="text-align: center; background: #ffffff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-              <h1 style="color: #333; margin-bottom: 20px;">User not found.<br></h1>
-              <a href="/edit-password" style="display: inline-block; padding: 10px 20px; background-color: #003249; color: white; text-decoration: none; border-radius: 5px; transition: background-color 0.3s ease;">Try Again</a>
-            </div>
-                <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-                <script>
-                    Swal.fire({
-                        icon: 'error',
-                    title: 'Error!',
-                    showConfirmButton: false,
-                    timer: 1000
-                    });
-                </script>
-            `);
+            return res.status(404).json({ message: 'User not found.' });
         }
 
-        // Check if the current password matches the one in the database
         const passwordMatch = await bcrypt.compare(currentPassword, user.password);
-
         if (!passwordMatch) {
-            return res.status(400).send(`
-            <!DOCTYPE html>
-            <html lang="en">
-    
-            <head>
-            <meta charset="UTF-8">
-            <meta http-equiv="X-UA-Compatible" content="IE=edge">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>RoboRental</title>
-    
-            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-            <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-            <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-            <link rel="manifest" href="/site.webmanifest">
-            <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-            <meta name="msapplication-TileColor" content="#da532c">
-            <meta name="theme-color" content="#ffffff">
-    
-            <link href="/img/favicon.ico" rel="icon" type="image/x-icon" />
-    
-            <!-- Bootstrap Library-->
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-            integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-            
-            <!-- Icon Libraries -->
-            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-            
-            <!-- CSS files -->
-            <link href= "/all-pages.css" rel="stylesheet">
-            <link href="/header.css" rel="stylesheet">
-            <link href="/footer.css" rel="stylesheet">
-            <link href="/confirmation.css" rel="stylesheet">
-            <link href="/form-inputs.css" rel="stylesheet">
-            <link href="/icons.css" rel="stylesheet">
-            <link href="/main.css" rel="stylesheet">
-            <link href="/index.css" rel="stylesheet">
-            <link href="/signup-login.css" rel="stylesheet">
-            <link href="/buttons.css" rel="stylesheet">
-            <link href="/search-bar.css" rel="stylesheet">
-            <link href="/setting.css" rel="stylesheet">
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-            crossorigin="anonymous"></script>
-            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <style>
-                .active {
-                background-color: #003249 !important;
-                color: white !important;
-                }
-    
-                .active:hover {
-    
-                color: silver !important;
-                }
-    
-                @media screen and (max-width: 767.5px) {
-                
-                .span-header {
-                    position: relative;
-                    top: 5px;
-                }
-                }
-        </style>
-        </head>
-        <body>
-            <div id="content-and-footer-flex-container">
-                <!-- Start of flexbox container to make the main content container fill all of the space after header and before footer -->
-                <div id="all-pages-content-container"> <!-- Start of main content -->
-                <div>
-            </div>
-            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <script>
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error!',
-                    text: "Current password is incorrect",
-                    showConfirmButton: false,
-                    footer: '<a href="/edit-password" style="display: inline-block; padding: 10px 20px; background-color: #003249; color: white; text-decoration: none; border-radius: 5px; transition: background-color 0.3s ease;">Try Again</a>'
-                });
-            </script>
-        </body>
-    </html>
-            
-            `);
+            return res.status(400).json({ message: 'Your current password is incorrect.' });
         }
 
-        // Hash the new password
-        const hashedNewPassword = await bcrypt.hash(newPassword, 10); // Adjust salt rounds as necessary
-
-        // Update the password in the database
-        const result = await collection.updateOne(
-            { _id: userId },
-            { $set: { password: hashedNewPassword } }
-        );
-
-        if (result.matchedCount > 0) {
-            console.log('Successfully updated user password.');
-            return res.status(400).send(`
-            <div style=" margin-top:50px; align-items: center;">
-            </div>
-            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <script>
-            Swal.fire({
-                // position: "middle",
-                icon: "success",
-                title: "You've changed your password succesfully.!",
-                showConfirmButton: false,
-                timer: 1000
-            });
-            
-            setTimeout(function() {
-                window.location.href = 'setting';
-            }, 1200);
-            </script>
-        `);
-        } else {
-            console.log('User not found.');
-            return res.status(404).send(`
-            <div style="margin-top: 50px; display: flex; justify-content: center; align-items: center;">
-            <div style="text-align: center; background: #ffffff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-              <h1 style="color: #333; margin-bottom: 20px;">User not found.<br></h1>
-              <a href="/edit-password" style="display: inline-block; padding: 10px 20px; background-color: #003249; color: white; text-decoration: none; border-radius: 5px; transition: background-color 0.3s ease;">Try Again</a>
-            </div>
-                <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-                <script>
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'User not found!',
-                        showConfirmButton: false,
-                        timer: 2000
-                    });
-                </script>
-            `);
-        }
+        const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
+        await userCollection.updateOne({ _id: userId }, { $set: { password: hashedNewPassword } });
+        res.json({ message: 'Password updated.' });
     } catch (err) {
-        console.error('An error occurred while updating the user password:', err);
-        return res.status(500).send(`
-        <div style="margin-top: 50px; display: flex; justify-content: center; align-items: center;">
-        <div style="text-align: center; background: #ffffff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-          <h1 style="color: #333; margin-bottom: 20px;">Internal Server Error<br></h1>
-          <a href="/edit-password" style="display: inline-block; padding: 10px 20px; background-color: #003249; color: white; text-decoration: none; border-radius: 5px; transition: background-color 0.3s ease;">Try Again</a>
-        </div>
-            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <script>
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Internal Server Error!',
-                    showConfirmButton: false,
-                    timer: 2000
-                });
-            </script>
-        `);
-    } finally {
-        await client.close();
+        console.error('Error updating password:', err);
+        res.status(500).json({ message: 'Something went wrong, please try again.' });
     }
 });
 

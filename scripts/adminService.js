@@ -4,7 +4,7 @@
  *   POST /create  (FormData: name, description, price, image .png)
  *   POST /update  (JSON: { modalId, updatedService: { name, description, price } })
  *   POST /delete  (JSON: { cardName })
- * Uses SweetAlert2 (loaded in header.ejs) for confirmations and toasts.
+ * Uses Popup (scripts/popup.js, loaded in header.ejs) for confirmations and toasts.
  */
 const grid = document.getElementById('service-grid');
 const countEl = document.getElementById('service-count');
@@ -20,10 +20,7 @@ const errorEl = document.getElementById('svc-error');
 
 let editing = null; // the service being edited, or null when creating
 
-const toast = (icon, title) => Swal.fire({
-    toast: true, position: 'top-end', icon, title,
-    showConfirmButton: false, timer: 1800, timerProgressBar: true
-});
+const toast = (icon, title) => Popup.toast(icon, title);
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -187,17 +184,14 @@ async function saveEdit(name, description, price) {
 
 /* ---------- Delete ---------- */
 async function confirmDelete(service) {
-    const result = await Swal.fire({
-        icon: 'warning',
+    const confirmed = await Popup.confirm({
+        icon: 'delete',
         title: 'Delete "' + service.name + '"?',
         text: 'Customers will no longer be able to order this service.',
-        showCancelButton: true,
-        confirmButtonText: 'Delete',
-        confirmButtonColor: '#c62828',
-        cancelButtonColor: '#5c636a',
-        reverseButtons: true,
+        confirmText: 'Delete',
+        danger: true,
     });
-    if (!result.isConfirmed) return;
+    if (!confirmed) return;
 
     try {
         const res = await fetch('/delete', {
