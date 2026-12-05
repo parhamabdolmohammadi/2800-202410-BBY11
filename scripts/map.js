@@ -67,14 +67,67 @@ async function initMap() {
     mapId: "DEMO_MAP_ID",
   });
 
+  // One popup for the whole map: opening another pin moves it there
+  const infoWindow = new google.maps.InfoWindow({ maxWidth: 280 });
+
   station.forEach(station => {
     let coords = { lat: station.lat, lng: station.lng };
-  
+
     addMarker(station._id, {
       coords: coords,
-      content: `<h1>${station.station_name}</h1>`,
-    }); 
+      station: station,
+    });
   });
+
+  /** Small element helper (textContent, so station data can't inject HTML) */
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function icon(name) {
+    const span = el("span", "material-symbols-outlined", name);
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+
+  /** Popup content when a pin is clicked: name in the header, details + Select below (styles in stations.css) */
+  function popupContent(st) {
+    const header = el("div", "map-popup-header");
+    const badge = el("span", "map-popup-badge");
+    badge.appendChild(icon("smart_toy"));
+    header.append(badge, el("span", "map-popup-name", st.station_name));
+
+    const body = el("div", "map-popup");
+    const address = el("p", "map-popup-row");
+    address.append(icon("location_on"), el("span", "", st.address));
+    body.appendChild(address);
+
+    const chips = el("div", "map-popup-chips");
+    const stock = el("span", "map-popup-chip" + (st.robots_in_stock > 0 ? "" : " is-empty"));
+    stock.append(icon("smart_toy"), document.createTextNode(
+      st.robots_in_stock > 0 ? st.robots_in_stock + " available" : "Out of stock"));
+    chips.appendChild(stock);
+    if (typeof st.distance === "number") {
+      const dist = el("span", "map-popup-chip");
+      dist.append(icon("near_me"), document.createTextNode(st.distance.toFixed(1) + " km"));
+      chips.appendChild(dist);
+    }
+    body.appendChild(chips);
+
+    const select = el("button", "map-popup-select");
+    select.type = "button";
+    select.append(document.createTextNode("Select station"), icon("arrow_forward"));
+    // Same as the Select button on the station card (stations.js)
+    select.addEventListener("click", function () {
+      if (typeof transfer === "function") transfer(st._id);
+    });
+    body.appendChild(select);
+
+    return { header, body };
+  }
 
   function addMarker(station_ID, props) {
     // Pin shape + colors are in stations.css (.station-pin): normal, hover, closest (green), selected (clicked)
@@ -107,13 +160,11 @@ async function initMap() {
       marker.setIcon(props.iconImage);
     }
 
-    if (props.content) {
-      var infoWindow = new google.maps.InfoWindow({
-        content: props.content,
-      });
-
+    if (props.station) {
       marker.addListener("click", function () {
-        infoWindow.open(map, marker);
+        const content = popupContent(props.station);
+        infoWindow.setOptions({ headerContent: content.header, content: content.body });
+        infoWindow.open({ map: map, anchor: marker });
       });
     }
   }

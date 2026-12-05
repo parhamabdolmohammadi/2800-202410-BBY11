@@ -1837,3 +1837,153 @@
     animation: none;
   }
 }
+
+/* ==========================================================
+   Map popup when a station pin is clicked (built in map.js)
+   ========================================================== */
+/* Google's popup frame */
+.stations-map-wrap .gm-style .gm-style-iw-c {
+  padding: 0 !important;
+  border-radius: 18px;
+  border: 1px solid #d3d6da;
+  background: linear-gradient(180deg, #f1f2f3 0%, #e2e5e8 100%);
+  box-shadow: 0 14px 34px rgba(30, 33, 36, 0.28);
+}
+
+.stations-map-wrap .gm-style .gm-style-iw-d {
+  overflow: auto !important;
+  padding: 0 !important;
+}
+
+.stations-map-wrap .gm-style .gm-style-iw-ch {
+  padding: 14px 0 0 14px;
+}
+
+/* Pointer under the popup: same color as its bottom */
+.stations-map-wrap .gm-style .gm-style-iw-tc::after {
+  background: #e2e5e8;
+}
+
+/* Close button */
+.stations-map-wrap .gm-style .gm-ui-hover-effect {
+  opacity: 0.7;
+  border-radius: 50%;
+  margin: 6px 6px 0 0 !important;
+}
+
+.stations-map-wrap .gm-style .gm-ui-hover-effect:hover {
+  opacity: 1;
+  background: #d3d6da !important;
+}
+
+/* Header: robot badge + station name */
+.map-popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.map-popup-badge {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.map-popup-badge .material-symbols-outlined {
+  color: #fff;
+  font-size: 22px;
+}
+
+.map-popup-name {
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2b2f33;
+}
+
+/* Body */
+.map-popup {
+  padding: 10px 16px 16px;
+  font-family: inherit;
+}
+
+.map-popup-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: #50555a;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.map-popup-row .material-symbols-outlined {
+  font-size: 18px;
+  color: #80858a;
+}
+
+.map-popup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.map-popup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #d3d6da;
+  color: #2b2f33;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.map-popup-chip .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.map-popup-chip.is-empty {
+  background: #fdecea;
+  color: #c62828;
+}
+
+.map-popup-select {
+  width: 100%;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(43, 47, 51, 0.3);
+  transition: filter 0.2s ease;
+}
+
+.map-popup-select .material-symbols-outlined {
+  font-size: 18px;
+  transition: transform 0.25s ease;
+}
+
+.map-popup-select:hover {
+  filter: brightness(1.15);
+}
+
+.map-popup-select:hover .material-symbols-outlined {
+  transform: translateX(3px);
+}
