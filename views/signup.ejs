@@ -1,153 +1,74 @@
 <%- include("templates/header") %>
+<link rel="stylesheet" href="/auth.css" />
 
-<svg xmlns="http://www.w3.org/2000/svg" class="d-none">
-  <symbol id="check2" viewBox="0 0 16 16">
-    <path
-      d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"
-    ></path>
-  </symbol>
-  <symbol id="circle-half" viewBox="0 0 16 16">
-    <path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"></path>
-  </symbol>
-  <symbol id="moon-stars-fill" viewBox="0 0 16 16">
-    <path
-      d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"
-    ></path>
-    <path
-      d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.734 1.734 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.734 1.734 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.734 1.734 0 0 0 1.097-1.097l.387-1.162zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L13.863.1z"
-    ></path>
-  </symbol>
-  <symbol id="sun-fill" viewBox="0 0 16 16">
-    <path
-      d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"
-    ></path>
-  </symbol>
-</svg>
+<!-- Sign up. Ids and *-msg classes are used by clientSideValidator.js (form checks) -->
+<main class="auth-page">
+  <article class="auth-card" data-reveal>
+    <span class="auth-badge"><span class="material-symbols-outlined" aria-hidden="true">person_add</span></span>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-subtitle supporting-text">Robots for every task, a few clicks away.</p>
 
-<div style="margin: 10px" class="signup-login-page-container">
-  <main
-    style="max-width: 504px"
-    class="form-signin py-3 px-3 w-100 m-auto signup-login-form-container"
-  >
-    <form
-      action="/submitUser"
-      method="post"
-      id="signup-form"
-      class="needs-validation"
-      novalidate
-    >
-      <h4 class="h4 mb-3 fw-bold text-center">Sign up</h4>
-      <h6 class="mb-3 fw-normal text-center">
-        Already have an account?
-        <a
-          href="/login"
-          class="btn btn-sm"
-          style="color: black; background-color: orange !important"
-          >Login</a
-        >
-      </h6>
-      <div>
-        <label for="signupUsername" class="form-label">Username *</label>
-        <br />
-
-        <input
-          name="username"
-          type="text"
-          placeholder="Username"
-          class="signup-login-form-input-style form-control"
-          id="signupUsername"
-          required
-        />
+    <form action="/submitUser" method="post" id="signup-form" class="auth-form needs-validation" novalidate>
+      <div class="auth-field">
+        <label for="signupUsername" class="auth-label">Username</label>
+        <div class="auth-input">
+          <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+          <input name="username" type="text" placeholder="Your name" class="form-control" id="signupUsername" autocomplete="username" maxlength="40" required />
+        </div>
         <div class="username-msg invalid-feedback"></div>
+        <span class="auth-hint">5–40 letters, numbers or spaces</span>
       </div>
-      <br />
 
-      <div>
-        <label for="signupEmail" class="form-label">Email address *</label>
-        <br />
-
-        <input
-          name="email"
-          type="email"
-          placeholder="name@example.com"
-          class="signup-login-form-input-style form-control"
-          id="signupEmail"
-          required
-        />
+      <div class="auth-field">
+        <label for="signupEmail" class="auth-label">Email address</label>
+        <div class="auth-input">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          <input name="email" type="email" placeholder="name@example.com" class="form-control" id="signupEmail" autocomplete="email" maxlength="40" required />
+        </div>
         <div class="email-msg invalid-feedback"></div>
       </div>
-      <br />
 
-      <div style="position: relative">
-        <label for="signupPassword" class="form-label">Password *</label>
-        <br />
-
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          class="signup-login-form-input-style form-control"
-          id="signupPassword"
-        />
-        <span
-          class="material-symbols-outlined showPswdButton"
-          id="signupShowPswdButton"
-          onclick="togglePasswordVisability('signupPassword', 'signupShowPswdButton')"
-          >visibility_off</span
-        >
+      <div class="auth-field">
+        <label for="signupPassword" class="auth-label">Password</label>
+        <div class="auth-input">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <input name="password" type="password" placeholder="Create a password" class="form-control" id="signupPassword" autocomplete="new-password" maxlength="20" />
+          <button type="button" class="auth-eye material-symbols-outlined" id="signupShowPswdButton" aria-label="Show password"
+            onclick="togglePasswordVisability('signupPassword', 'signupShowPswdButton')">visibility_off</button>
+        </div>
         <div class="password-msg invalid-feedback"></div>
+        <span class="auth-hint">5–20 characters with an uppercase letter, a lowercase letter, a number and one of @$!%*?&</span>
       </div>
-      <br />
 
-      <input
-        type="reset"
-        class="btn btn-secondary w-20 py-2 mb-3"
-        type="submit"
-      />
-
-      <button
-        style="background-color: #2b2f33 !important; color: white"
-        class="btn w-100 py-2"
-        type="submit"
-      >
-        Sign up
+      <button class="auth-submit" type="submit">
+        Create account<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
       </button>
     </form>
 
-    <br />
+    <% if (locals.googleEnabled) { %>
+      <div class="auth-divider"><span>or</span></div>
+      <a href="/auth/google?signup=true" class="auth-google">
+        <img src="/google.png" alt="" />Sign up with Google
+      </a>
+    <% } %>
 
-    <a
-      style="color: black; text-decoration: none"
-      href="/auth/google?signup=true"
-      ><button
-        type="button"
-        class="btn btn-outline-primary btn w-100 py-2 mb-3"
-      >
-        <img
-          style="width: 30px; padding-right: 5px"
-          src="./google.png"
-          alt=""
-        />Sign Up with Google
-      </button></a
-    >
-  </main>
-</div>
+    <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+  </article>
+</main>
 
-<!-- Password visability function -->
+<!-- Password visibility function -->
 <script src="/js/signup-login.js"></script>
-
 <!-- Client-side validation -->
 <script defer src="/clientSideValidator-client.js"></script>
-
 <script>
   const userEmail = <%- JSON.stringify(userEmail) %>;
-   if (userEmail) {  document.getElementById("signupEmail").value = userEmail}
-
-   const username = <%- JSON.stringify(username) %>;
-   if (username) {  document.getElementById("signupUsername").value = username}
+  if (userEmail) { document.getElementById("signupEmail").value = userEmail; }
+  const username = <%- JSON.stringify(username) %>;
+  if (username) { document.getElementById("signupUsername").value = username; }
 </script>
 <script>
   const station = <%- JSON.stringify(stations) %>;
 </script>
 <script src="/map2.js"></script>
+<script src="/reveal.js"></script>
 <%- include("templates/footer") %>

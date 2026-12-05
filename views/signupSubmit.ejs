@@ -1,26 +1,12 @@
 <%- include("templates/header") %>
-
-<div class="prompt-message-container">
-  <div class="prompt-message">
-    <% if (problem == "EmailExists") { %>
-      <p>The email you entered already exists</p>
-    <% } else { %>
-      <p><%= problem %> is required</p>
-    <% } %>
-    <a href='/signup' class="btn" style="background-color: #2b2f33 !important; color: white;">Try again</a>
-  </div>
-
-</div>
-
-
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-      var link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = "/signupSubmit.css";
-      document.head.appendChild(link);
-  });
-</script>
-
+<% const exists = problem == "EmailExists"; %>
+<%- include("templates/status-card", {
+  icon: exists ? 'alternate_email' : 'edit_note',
+  tone: 'error',
+  title: exists ? 'That email is already registered' : (problem || 'A field') + ' is required',
+  text: exists ? 'Log in with that email instead, or sign up with a different one.' : 'Please fill in all the fields to create your account.',
+  actions: exists
+    ? [{ href: '/login', label: 'Log in', primary: true }, { href: '/signup', label: 'Use another email', icon: 'person_add' }]
+    : [{ href: '/signup', label: 'Try again', icon: 'refresh', primary: true }]
+}) %>
 <%- include("templates/footer") %>

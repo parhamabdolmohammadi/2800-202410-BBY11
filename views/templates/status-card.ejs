@@ -1,0 +1,24 @@
+<%#
+  Shared message card for error / status pages (styles in auth.css).
+  Pass: icon, tone ('error' | 'info'), code (optional big number), title, text,
+        actions: [{ href, label, icon, primary }]
+%>
+<link rel="stylesheet" href="/auth.css" />
+<main class="auth-page">
+  <article class="auth-card status-card is-<%= locals.tone || 'info' %>" data-reveal>
+    <span class="auth-badge status-badge"><span class="material-symbols-outlined" aria-hidden="true"><%= icon %></span></span>
+    <% if (locals.code) { %><p class="status-code"><%= code %></p><% } %>
+    <h1 class="auth-title"><%= title %></h1>
+    <% if (locals.text) { %><p class="auth-subtitle supporting-text"><%= text %></p><% } %>
+    <div class="status-actions">
+      <% (locals.actions || []).forEach(function (a) { %>
+        <a href="<%= a.href %>" class="<%= a.primary ? 'auth-submit' : 'auth-google' %>">
+          <% if (a.icon && !a.primary) { %><span class="material-symbols-outlined" aria-hidden="true"><%= a.icon %></span><% } %>
+          <%= a.label %>
+          <% if (a.primary) { %><span class="material-symbols-outlined" aria-hidden="true"><%= a.icon || 'arrow_forward' %></span><% } %>
+        </a>
+      <% }); %>
+    </div>
+  </article>
+</main>
+<script src="/reveal.js"></script>

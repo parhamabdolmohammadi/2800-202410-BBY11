@@ -1,76 +1,72 @@
 <%- include("templates/header") %>
+<link rel="stylesheet" href="/auth.css" />
 
-<div class="signup-login-page-container">
-  <main style="max-width: 504px;" class="form-signin py-3 px-3 w-100 m-auto signup-login-form-container">
-    
-    <form action="/loggingin" method="post" id="login-form" class="needs-validation" novalidate>
-      <h4 class="h4 mb-3 fw-bold text-center">Log in to RoboRental</h4>
-      <h6 class="mb-3 fw-normal text-center">Don't have an account? <a href='/signup' class="btn btn-sm" style="color: black; background-color: orange !important">Sign up</a></h6>
-      <div>   
-   
-        <label for="loginEmail" class="form-label">Email address *</label>
-        <br/>
-        
-        <input
-          name="email"
-          type="email"
-          placeholder="name@example.com"
-          class="signup-login-form-input-style form-control"
-          id="loginEmail"
-          required
-        />
+<!-- Log in. Ids and *-msg classes are used by clientSideValidator.js (form checks) -->
+<main class="auth-page">
+  <article class="auth-card" data-reveal>
+    <span class="auth-badge"><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span></span>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle supporting-text">Log in to order robots near you.</p>
+
+    <form action="/loggingin" method="post" id="login-form" class="auth-form needs-validation" novalidate>
+      <div class="auth-field">
+        <label for="loginEmail" class="auth-label">Email address</label>
+        <div class="auth-input">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          <input name="email" type="email" placeholder="name@example.com" class="form-control" id="loginEmail" autocomplete="email" required />
+        </div>
         <div class="email-msg invalid-feedback"></div>
       </div>
-      <br/>
-      <div style="position: relative;">
-        <label for="loginPassword" class="form-label">Password *</label>
-        <br/>
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          class="signup-login-form-input-style form-control"
-          id="loginPassword"
-          required
-        />
-        <span class="material-symbols-outlined showPswdButton" id="loginShowPswdButton" onclick="togglePasswordVisability('loginPassword', 'loginShowPswdButton')">visibility_off</span>
+      <div class="auth-field">
+        <div class="auth-label-row">
+          <label for="loginPassword" class="auth-label">Password</label>
+          <a href="/forgot-password" class="auth-link-small">Forgot password?</a>
+        </div>
+        <div class="auth-input">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <input name="password" type="password" placeholder="Your password" class="form-control" id="loginPassword" autocomplete="current-password" required />
+          <button type="button" class="auth-eye material-symbols-outlined" id="loginShowPswdButton" aria-label="Show password"
+            onclick="togglePasswordVisability('loginPassword', 'loginShowPswdButton')">visibility_off</button>
+        </div>
         <div class="password-msg invalid-feedback"></div>
       </div>
-      <br/>
 
-      <input type="reset" 
-      class="btn btn-secondary w-20 py-2 mb-3"
-      type="submit"
-      >
-
-      <button
-        style="background-color: #2b2f33 !important; color: white;"
-        class="btn w-100 py-2 mb-3"
-        type="submit"
-      >
-        Login
+      <button class="auth-submit" type="submit">
+        Log in<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
       </button>
-      <a href="/auth/google?signup=false"><button type="button"style="color:black" class="btn btn-outline-primary w-100 py-2 mb-3"><img style="width: 30px;padding-right: 5px;" src="./google.png" alt="">Authenticate with Google</button></a>
-      <span><a href="/forgot-password">Forgot Password?</a></1></span> <!-- Need to implement this later as part of the 3b password reset suprise challenge -->
-
     </form>
-  </main>
-</div>
 
-<!-- Password visability function -->
+    <% if (locals.googleEnabled) { %>
+      <div class="auth-divider"><span>or</span></div>
+      <a href="/auth/google?signup=false" class="auth-google">
+        <img src="/google.png" alt="" />Continue with Google
+      </a>
+    <% } %>
+
+    <p class="auth-switch">Don't have an account? <a href="/signup">Sign up</a></p>
+  </article>
+</main>
+
+<!-- Password visibility function -->
 <script src="/js/signup-login.js"></script>
-
 <!-- Client-side validation -->
 <script defer src="/clientSideValidator-client.js"></script>
 <script>
   const station = <%- JSON.stringify(stations) %>;
- 
 </script>
 <script src="/map2.js"></script>
 <script>
   const userEmail = <%- JSON.stringify(userEmail) %>;
-   if (userEmail) {  document.getElementById("loginEmail").value = userEmail}
+  if (userEmail) { document.getElementById("loginEmail").value = userEmail; }
 </script>
-
+<script>
+  // After resetting the password (/resetPassword redirects here with ?reset=1)
+  if (new URLSearchParams(location.search).get('reset') === '1') {
+    document.addEventListener('DOMContentLoaded', function () {
+      Popup.toast('success', 'Password updated. Please log in.', 3500);
+    });
+  }
+</script>
+<script src="/reveal.js"></script>
 <%- include("templates/footer") %>

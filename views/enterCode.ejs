@@ -1,22 +1,32 @@
-<%-include('templates/header')%>
+<%- include('templates/header') %>
+<link rel="stylesheet" href="/auth.css" />
 
+<!-- Forgot password, step 2 of 3: enter the emailed code (checked on the server) -->
+<main class="auth-page">
+  <article class="auth-card" data-reveal>
+    <span class="auth-badge"><span class="material-symbols-outlined" aria-hidden="true">mark_email_read</span></span>
+    <p class="auth-step">Step 2 of 3</p>
+    <h1 class="auth-title">Check your email</h1>
+    <p class="auth-subtitle supporting-text">We sent a 6-digit code to <strong class="auth-email"><%= userEmail %></strong>.</p>
 
-
-  <div class="signup-login-page-container">
-    <main style="max-width: 504px;" class="form-signin py-3 px-3 w-100 m-auto signup-login-form-container">
-      <form action="/loginfromcode" method="post">
-        <div class="mb-3">
-          <label for="exampleInputEmail1" class="form-label">Enter Login code</label>
-          <input type="code" class="form-control" name="inputCode" id="exampleInputEmail1">
-          <input type="hidden" name="resetCode" value="<%=resetCode %>">
-          <input type="hidden" name="email" value="<%=userEmail %>">
-    
-          <div id="emailHelp" class="form-text">Email sent to <%=userEmail %>.</div>
+    <form action="/loginfromcode" method="post" class="auth-form">
+      <% if (locals.error) { %><p class="auth-alert" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span><%= error %></p><% } %>
+      <div class="auth-field">
+        <label for="resetCodeInput" class="auth-label">One-time code</label>
+        <div class="auth-input">
+          <span class="material-symbols-outlined" aria-hidden="true">pin</span>
+          <input name="inputCode" type="text" class="form-control auth-code" id="resetCodeInput" inputmode="numeric"
+            autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required autofocus />
         </div>
-        <button type="submit" style="background-color: #2b2f33 !important; color: white;"
-        class="btn w-100 py-2">Submit</button>
-      </form>
-    </main>
-  </div>
+        <span class="auth-hint">The code expires in 15 minutes.</span>
+      </div>
+      <button class="auth-submit" type="submit">
+        Verify code<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </button>
+    </form>
 
-<%-include('templates/footer')%>
+    <p class="auth-switch">Didn't get it? <a href="/forgot-password">Send a new code</a></p>
+  </article>
+</main>
+<script src="/reveal.js"></script>
+<%- include('templates/footer') %>

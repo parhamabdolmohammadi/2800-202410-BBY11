@@ -1,0 +1,358 @@
+/* ==========================================================
+   Log in / Sign up (login.ejs, signup.ejs)
+   Same gray metallic card look as the rest of the site.
+   ========================================================== */
+.auth-page {
+  padding: 0 1rem 2rem;
+}
+
+.auth-card {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 34px 30px 26px;
+  border-radius: 24px;
+  border: 1px solid #d3d6da;
+  background: linear-gradient(180deg, #eceef0 0%, #e2e5e8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 40px rgba(43, 47, 51, 0.12);
+  text-align: center;
+}
+
+.auth-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 16px rgba(43, 47, 51, 0.28);
+}
+
+.auth-badge .material-symbols-outlined {
+  color: #fff;
+  font-size: 36px;
+}
+
+.auth-title {
+  margin: 0 0 4px;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #2b2f33;
+}
+
+.auth-subtitle {
+  margin: 0 0 24px;
+  color: #6b7075;
+  font-size: 1.05rem;
+}
+
+/* Fields */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.auth-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.auth-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #50555a;
+}
+
+.auth-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 6px 0 14px;
+  border-radius: 12px;
+  border: 1px solid #c3c8cd;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-input:focus-within {
+  border-color: #5c636a;
+  box-shadow: 0 0 0 3px rgba(92, 99, 106, 0.18);
+}
+
+.auth-input > .material-symbols-outlined {
+  font-size: 20px;
+  color: #80858a;
+}
+
+/* Bootstrap's .form-control look is replaced by the box around it */
+.auth-input .form-control {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #2b2f33;
+  font-size: 1rem;
+}
+
+.auth-eye {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b7075;
+  font-size: 20px;
+}
+
+.auth-eye:hover {
+  background: #eeeff1;
+}
+
+.auth-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: #80858a;
+}
+
+/* Validation (clientSideValidator.js adds .is-invalid / .is-valid to the inputs) */
+.auth-field:has(.is-invalid) .auth-input {
+  border-color: #c62828;
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.12);
+}
+
+.auth-field:has(.is-invalid) .auth-input > .material-symbols-outlined {
+  color: #c62828;
+}
+
+.auth-field:has(.is-invalid) .invalid-feedback {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #c62828;
+}
+
+.auth-field:has(.is-invalid) .auth-hint {
+  display: none;
+}
+
+/* Links */
+.auth-link-small {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #5c636a;
+  text-decoration: none;
+}
+
+.auth-link-small:hover {
+  color: #1e2124;
+  text-decoration: underline;
+}
+
+/* Main button */
+.auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 1.02rem;
+  font-weight: 700;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(43, 47, 51, 0.3);
+  transition: filter 0.2s ease, transform 0.1s ease;
+}
+
+.auth-submit .material-symbols-outlined {
+  font-size: 20px;
+  transition: transform 0.25s ease;
+}
+
+.auth-submit:hover {
+  filter: brightness(1.15);
+}
+
+.auth-submit:hover .material-symbols-outlined {
+  transform: translateX(3px);
+}
+
+.auth-submit:active {
+  transform: scale(0.98);
+}
+
+.auth-submit:focus-visible,
+.auth-google:focus-visible {
+  outline: 2px solid #5c636a;
+  outline-offset: 2px;
+}
+
+/* "or" divider + Google */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #80858a;
+  font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #c3c8cd;
+}
+
+.auth-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  border-radius: 999px;
+  border: 1px solid #c3c8cd;
+  background: #fff;
+  color: #2b2f33;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.auth-google img {
+  width: 22px;
+  height: 22px;
+}
+
+.auth-google:hover {
+  background: #f1f2f3;
+  border-color: #7f868d;
+  color: #1e2124;
+}
+
+/* Switch between log in / sign up */
+.auth-switch {
+  margin: 22px 0 0;
+  color: #5f6469;
+  font-size: 0.95rem;
+}
+
+.auth-switch a {
+  font-weight: 700;
+  color: #2b2f33;
+  text-decoration: underline;
+  text-decoration-color: #b9bec4;
+  text-underline-offset: 3px;
+}
+
+.auth-switch a:hover {
+  text-decoration-color: #2b2f33;
+}
+
+@media (max-width: 420px) {
+  .auth-card {
+    padding: 28px 20px 22px;
+  }
+}
+
+/* ---------- Password reset steps ---------- */
+.auth-step {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #80858a;
+}
+
+.auth-email {
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-style: normal;
+  color: #2b2f33;
+  overflow-wrap: anywhere;
+}
+
+/* Big spaced-out digits for the one-time code */
+.auth-input .form-control.auth-code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.4rem;
+  letter-spacing: 0.5em;
+}
+
+/* Error message from the server */
+.auth-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #c62828;
+  font-weight: 600;
+  font-size: 0.9rem;
+  animation: rr-popup-shake 0.35s ease;
+}
+
+.auth-alert .material-symbols-outlined {
+  font-size: 20px;
+}
+
+/* ---------- Status / error pages (templates/status-card.ejs) ---------- */
+.status-card.is-error .status-badge {
+  background: linear-gradient(180deg, #d84343 0%, #b71c1c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px rgba(183, 28, 28, 0.3);
+  border-radius: 50%;
+  animation: rr-popup-icon-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Big faded status number (404, 403, 500...) */
+.status-code {
+  margin: 0 0 2px;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #7f868d 0%, #c3c8cd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-actions .auth-submit,
+.status-actions .auth-google {
+  text-decoration: none;
+}
+
+.status-actions .auth-submit:hover {
+  color: #fff;
+}
+
+.status-actions .auth-google .material-symbols-outlined {
+  font-size: 20px;
+}
