@@ -10,106 +10,50 @@
         <button type='button' onclick="window.location.href = '/login';" class="btn btn-light btn-outline-secondary w-100 py-2 mb-2">Log in</button>
     </div> -->
 
-  <section class="block">
-    <div
-      style="max-width: 1140px; margin: 0 auto;"
-      class="container grid grid--1x2"
-      id="grid-img-signup-login-address-bar"
-    >
-      <header
-      style="
-      display: flex;
-      flex-direction: column;
-      justify-self: flex-end;
-      justify-content: center;
-      align-content: center;
-      gap: 30px;
-      margin-top: 100px;
-      height: fit-content;
-      align-self: center;
-      justify-self: center;
-      margin-bottom: 0px; 
-      position: relative; 
-      top: 45px;
-      bottom: 1.5px;
-    "
-        id="index-grid-item-address-bar"
-        class="block__header hero__content"
-      >
-        <h3 id="index-welcome-message">
-          <span style="font-weight: bold; color: white"
-            >Order robot services near you</span
-          >
-        </h3>
-        <!-- Search bar -->
-        <form id="index-search-form" class="d-flex mx-auto" role="search">
-          <!-- Filter button and dropdown menu -->
-          <div class="dropdown d-flex justify-content-center">
-            <button
-              type="button"
-              id="filter-button"
-              class="btn btn-light dropdown-toggle"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-              data-bs-auto-close="outside"
-            >
-              <span class="material-symbols-outlined">location_on</span>
-            </button>
-          </div>
+  <!-- Landing hero (logged out) -->
+  <section class="landing-hero" aria-labelledby="landing-hero-title">
+    <div class="landing-hero-inner">
+      <div class="landing-hero-content" data-reveal-stagger>
+        <span class="landing-hero-eyebrow" data-reveal>
+          <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
+          Robots on demand
+        </span>
 
-          <!-- Search bar text input -->
-          <input
-            id="search-text"
-            class="form-control"
-            type="search"
-            placeholder="Please log in to search services"
-            aria-label="Search"
-            aria-describedby="search-addon"
-          />
-          <!-- Search button -->
-          <button id="search-button" class="btn btn-light" type="submit">
-            <span class="material-symbols-outlined">search</span>
-          </button>
-        </form>
-        <div id="index-login-signup-button-container">
-          <button
-            type="button"
-            onclick="window.location.href = '/login';"
-            class="btn btn-light btn-outline-secondary py-2 rounded-pill index-signup-login-buttons"
-          >
-            Log in
-          </button>
-          <button
-            type="button"
-            onclick="window.location.href = '/signup';"
-            class="btn py-2 rounded-pill index-signup-login-buttons"
-            id="index-signup-button"
-            style="color: white"
-          >
-            Sign up
-          </button>
+        <h1 id="landing-hero-title" class="landing-hero-title" data-reveal>
+          Order robot services <span class="landing-hero-highlight">near you</span>
+        </h1>
+
+        <p class="landing-hero-text supporting-text" data-reveal>
+          From cleaning and cooking to tutoring and health care, book a robot from the
+          nearest station in a few taps.
+        </p>
+
+        <div class="landing-hero-actions" data-reveal>
+          <a href="/signup" class="landing-hero-btn landing-hero-btn-primary">
+            Get started
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a href="/login" class="landing-hero-btn landing-hero-btn-ghost">Log in</a>
         </div>
-      </header>
 
-      <!-- moved top: 120px; to index.css to be able to change top margin when in mobile view -->
-      <img
-        style="
-          top: 120px;
-          position: relative;
-          left: 0px;
-          margin-top: 0;
-          width: 100%;
-        "
-        class="hero__image"
-        id="index-hero__image"
-        src="robo.png"
-        alt=""
-      />
+        <ul class="landing-hero-chips" aria-label="Popular services" data-reveal>
+          <li><span class="material-symbols-outlined" aria-hidden="true">cleaning_services</span>Cleaning</li>
+          <li><span class="material-symbols-outlined" aria-hidden="true">restaurant</span>Cooking</li>
+          <li><span class="material-symbols-outlined" aria-hidden="true">school</span>Tutoring</li>
+          <li><span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>Health care</li>
+        </ul>
+      </div>
+
+      <div class="landing-hero-visual" data-reveal="zoom">
+        <div class="landing-hero-glow" aria-hidden="true"></div>
+        <img class="landing-hero-image" src="/robo.png" alt="A humanoid service robot" />
+      </div>
     </div>
   </section>
 
   <div style="margin: 30px 0">
     <header
+      data-reveal
       style="
         text-align: center;
         margin-bottom: 6.2rem;
@@ -118,7 +62,7 @@
       "
     >
       <h1>Welcome To RoboRental</h1>
-      <p>
+      <p class="supporting-text">
         We are here to make your life easier by providing services through robots!
       </p>
     </header>
@@ -126,6 +70,7 @@
       <div style="border: none">
         <div class="grid grid--1x2" style="gap: 40px">
           <div
+            data-reveal="left"
             class="quote border-radius"
             style="
               font-style: italic;
@@ -162,7 +107,7 @@
                 alt=""
               />
             </div>
-            <p style="font-size: 20px; padding: 0 40px">
+            <p class="supporting-text" style="font-size: 20px; padding: 0 40px; color: #3a3f44">
               "Welcome to Robo Rental, your one-stop destination for all your
               robotic needs. Whether you're looking to automate cleaning tasks,
               tackle plumbing issues, enhance your education experience, explore
@@ -197,6 +142,7 @@
             <h1></h1>
           </div>
           <section
+            data-reveal-stagger
             class="quote"
             style="
               font-style: italic;
@@ -208,6 +154,7 @@
             "
           >
             <div
+              data-reveal="right"
               class="border-radius"
               style="
                 display: flex;
@@ -224,7 +171,7 @@
 
               <div>
                 <p style="display: inline; font-weight: bold">Cleaning</p>
-                <p style="display: block; font-size: 15px; color: gray">
+                <p class="supporting-text" style="display: block; font-size: 15px; color: #5f6469">
                   Have your house cleaned by RoboRental robots. Order
                   robots with click of a button and you'll receive them as fast
                   as possible.
@@ -232,6 +179,7 @@
               </div>
             </div>
             <div
+              data-reveal="right"
               class="border-radius"
               style="
                 display: flex;
@@ -248,13 +196,14 @@
 
               <div>
                 <p style="display: inline; font-weight: bold">Plumbing</p>
-                <p style="display: block; font-size: 15px; color: gray">
+                <p class="supporting-text" style="display: block; font-size: 15px; color: #5f6469">
                   Solve your plumbing issues with RoboRental's efficient robots.
                   Order now and experience the convenience.
                 </p>
               </div>
             </div>
             <div
+              data-reveal="right"
               class="border-radius"
               style="
                 display: flex;
@@ -271,7 +220,7 @@
 
               <div>
                 <p style="display: inline; font-weight: bold">Education</p>
-                <p style="display: block; font-size: 15px; color: gray">
+                <p class="supporting-text" style="display: block; font-size: 15px; color: #5f6469">
                   Enhance your learning experience with RoboRental's educational
                   robots. Explore new ways of learning and engage with
                   innovative technologies.
@@ -279,6 +228,7 @@
               </div>
             </div>
             <div
+              data-reveal="right"
               class="border-radius"
               style="
                 display: flex;
@@ -295,7 +245,7 @@
 
               <div>
                 <p style="display: inline; font-weight: bold">Cooking</p>
-                <p style="display: block; font-size: 15px; color: gray">
+                <p class="supporting-text" style="display: block; font-size: 15px; color: #5f6469">
                   Let RoboRental assist you in the kitchen with its advanced
                   cooking robots. Prepare delicious meals effortlessly and enjoy
                   the culinary experience.
@@ -303,6 +253,7 @@
               </div>
             </div>
             <div
+              data-reveal="right"
               class="border-radius"
               style="
                 display: flex;
@@ -319,7 +270,7 @@
 
               <div>
                 <p style="display: inline; font-weight: bold">Health</p>
-                <p style="display: block; font-size: 15px; color: gray">
+                <p class="supporting-text" style="display: block; font-size: 15px; color: #5f6469">
                   Prioritize your health with RoboRental's healthcare robots.
                   Access medical assistance and monitoring services with ease,
                   ensuring well-being.
@@ -341,4 +292,5 @@
       document.head.appendChild(link);
   });
 </script>
+<script src="/reveal.js"></script>
 <%- include("templates/footer")%>

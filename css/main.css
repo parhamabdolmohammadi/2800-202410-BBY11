@@ -1305,6 +1305,11 @@ html {
   transform: scale(0.94);
 }
 
+/* Landing hero items appear quicker, one after another */
+.reveal-ready .landing-hero [data-reveal] {
+  transition-duration: 0.6s;
+}
+
 .reveal-ready [data-reveal].is-revealed {
   opacity: 1;
   transform: none;
