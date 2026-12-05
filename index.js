@@ -6,7 +6,7 @@ const { v4: uuidv4 } = require('uuid');
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
-const MongoStore = require('connect-mongo');
+const MongoStore = require('connect-mongo').default;
 const bcrypt = require('bcrypt');
 const saltRounds = 12;
 
@@ -25,7 +25,7 @@ const { MongoClient, ObjectId } = require('mongodb');
 const uri = 'mongodb+srv://Seohyeon:Qkrtjgus8663!@atlascluster.u56alig.mongodb.net/AtlasCluster?retryWrites=true&w=majority';
 
 const passport = require('passport');
-require('./auth');
+const { googleEnabled } = require('./auth');
 
 // MongoDB database connection
 var { database } = include('databaseConnection');
@@ -90,7 +90,7 @@ app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 var mongoStore = MongoStore.create({
-    mongoUrl: `mongodb+srv://${mongodb_user}:${mongodb_password}@${mongodb_host}/sessions`,
+    mongoUrl: `mongodb+srv://${encodeURIComponent(mongodb_user)}:${encodeURIComponent(mongodb_password)}@${mongodb_host}/sessions`,
     crypto: {
         secret: mongodb_session_secret
     }
@@ -168,6 +168,12 @@ app.get('/privacy', (req, res) => {
 
 app.get('/terms-and-conditions', (req, res) => {
     res.render('terms-and-conditions', { username: req.session.username });
+});
+
+// While Google credentials are missing, send Google-login clicks to the failure page instead of crashing.
+app.use(['/auth/google', '/google/callback'], (req, res, next) => {
+    if (!googleEnabled && req.path === '/') return res.redirect('/auth/google/failure');
+    next();
 });
 
 app.get('/auth/google', (req, res, next) => {

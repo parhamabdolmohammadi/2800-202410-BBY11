@@ -7,7 +7,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "echo browserify-ing clientSideValidator.js && browserify clientSideValidator.js -o public/clientSideValidator-client.js",
     "start": "node index.js",
-    "watch": "nodemon --exec \"npm run build && npm start\" --ignore public/"
+    "watch": "nodemon --exec \"npm run build && npm start\" --ignore public/",
+    "seed": "node seed.js",
+    "prestart": "npm run build"
   },
   "author": "",
   "license": "ISC",
@@ -16,7 +18,7 @@
     "body-parser": "^1.20.2",
     "browserify": "^17.0.0",
     "connect": "^3.7.0",
-    "connect-mongo": "^5.1.0",
+    "connect-mongo": "^6.0.0",
     "crypto-js": "^4.2.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
