@@ -14,7 +14,7 @@ const mongodb_password = process.env.MONGODB_PASSWORD;
 
 
 const MongoClient = require("mongodb").MongoClient;
-const atlasURI = `mongodb+srv://${mongodb_user}:${mongodb_password}@${mongodb_host}/?retryWrites=true`;
+const atlasURI = `mongodb+srv://${encodeURIComponent(mongodb_user)}:${encodeURIComponent(mongodb_password)}@${mongodb_host}/?retryWrites=true`;
 
 // Create an instance of MongoClient
 var database = new MongoClient(atlasURI);
