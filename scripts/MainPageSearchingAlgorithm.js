@@ -80,26 +80,18 @@ document.addEventListener("DOMContentLoaded", function () {
     );
     // console.log(servicesContainer);
     // servicesContainer.innerHTML = "";
-    const cards = document.querySelectorAll(".card");
+    const cards = document.querySelectorAll(".card, .search-empty");
     cards.forEach((card) => {
       card.remove();
       // console.log('removed');
     });
-    if (filteredServices.length == 0) {
-      const notFound = document.createElement("div");
-      const notFoundText = document.createElement('p')
-      const notFoundImage = document.createElement('img')
-      notFound.classList.add('notfound')
-      notFound.classList.add('card')
+    // Empty: show the message card instead of the two scrolling rows (styles: .search-empty in main.css)
+    const isEmpty = filteredServices.length == 0;
+    servicesContainer.classList.toggle('is-empty', isEmpty);
+    document.getElementById('main-service-list-container').classList.toggle('is-empty', isEmpty);
 
-      notFoundText.textContent = "No services found";
-      notFoundImage.src = 'sad.png'
-
-      notFound.appendChild(notFoundText)
-      notFound.appendChild(notFoundImage)
-      document
-        .getElementById("main-service-list-container-2")
-        .appendChild(notFound);
+    if (isEmpty) {
+      servicesContainer.appendChild(buildEmptyState(document.getElementById("search-text").value.trim()));
     } else {
       filteredServices.forEach((service) => {
       let price = service.price;
@@ -162,6 +154,60 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     }
     
+    /** "No results" card: what was searched, a hint, a few suggestions and a button to see everything */
+    function buildEmptyState(query) {
+      const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text) node.textContent = text; // textContent: the search text is shown as plain text
+        return node;
+      };
+      const icon = (name) => {
+        const span = el('span', 'material-symbols-outlined', name);
+        span.setAttribute('aria-hidden', 'true');
+        return span;
+      };
+      const searchInput = document.getElementById("search-text");
+      const searchNow = () => document.getElementById("search-button").click();
+
+      const box = el('div', 'search-empty');
+      box.setAttribute('role', 'status');
+
+      const badge = el('span', 'search-empty-icon');
+      badge.appendChild(icon('travel_explore'));
+      box.appendChild(badge);
+
+      const title = el('h3', 'search-empty-title');
+      if (query) {
+        title.append('No services match ', el('span', 'search-empty-query', '\u201C' + query + '\u201D'));
+      } else {
+        title.textContent = 'No services available right now';
+      }
+      box.appendChild(title);
+      box.appendChild(el('p', 'search-empty-text supporting-text',
+        'Try a shorter or different word, or pick one of our popular services below.'));
+
+      // A few real services to try instead
+      const names = (typeof services !== 'undefined' ? services : []).map(s => s.name).filter(Boolean).slice(0, 4);
+      if (names.length) {
+        const chips = el('div', 'search-empty-chips');
+        names.forEach(name => {
+          const chip = el('button', 'search-empty-chip', name);
+          chip.type = 'button';
+          chip.addEventListener('click', () => { searchInput.value = name; searchNow(); });
+          chips.appendChild(chip);
+        });
+        box.appendChild(chips);
+      }
+
+      const all = el('button', 'search-empty-button');
+      all.type = 'button';
+      all.append(icon('grid_view'), 'Show all services');
+      all.addEventListener('click', () => { searchInput.value = ''; searchNow(); });
+      box.appendChild(all);
+      return box;
+    }
+
     function setID(id, name, price) {
       localStorage.setItem("ServiceID", id);
       localStorage.setItem("ServiceName", name);
