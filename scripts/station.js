@@ -30,14 +30,28 @@ let serviceName = localStorage.getItem('ServiceName');
 
 }
 // Order button: enabled while robots are in stock (markup matches station.ejs / stations.css)
-if(station.robots_in_stock > 1) {
+if(station.robots_in_stock > 0) {
    document.getElementById('checkoutButton').innerHTML = `<a class="station-card-select station-detail-btn" href="/checkout">
             Order now<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>`;
 } else {
-   document.getElementById('checkoutButton').innerHTML = `<span class="station-card-select station-detail-btn is-disabled" aria-disabled="true">
-            <span class="material-symbols-outlined" aria-hidden="true">block</span>Out of stock</span>`;
+   // Out of stock: the button takes the user back to pick another station
+   document.getElementById('checkoutButton').innerHTML = `<a class="station-card-select station-detail-btn" href="/stations">
+            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>Find another station</a>`;
    document.getElementById('card-availability').innerHTML = "Out of Stock";
    document.getElementById('card-availability').classList.add('is-warning');
+
+   // Popup right away, offering to go to the Stations page (Popup is in popup.js)
+   if (window.Popup) {
+      Popup.confirm({
+         icon: 'warning',
+         title: 'Out of stock',
+         text: 'This station has no robots available right now. Would you like to pick another station?',
+         confirmText: 'See other stations',
+         cancelText: 'Stay here'
+      }).then(function (goToStations) {
+         if (goToStations) window.location.href = '/stations';
+      });
+   }
 }
 
 // Add button (business owners): disabled when the station is full

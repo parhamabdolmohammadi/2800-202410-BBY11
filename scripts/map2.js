@@ -42,8 +42,17 @@
     closest.toFixed(2) + " km";
     });
 
-     localStorage.setItem("ClosestStationID", closestID);
-    localStorage.setItem("ClosestStationDistance",   Math.floor(closest * 100) / 100);
+    // Saved with the time it was found; main.js uses it when "Order Service" is clicked
+    if (closestID) {
+      localStorage.setItem("ClosestStationID", closestID);
+      localStorage.setItem("ClosestStationDistance", Math.floor(closest * 100) / 100);
+      localStorage.setItem("ClosestStationAt", Date.now());
+    } else {
+      // No station with robots within 100 km
+      localStorage.removeItem("ClosestStationID");
+      localStorage.removeItem("ClosestStationDistance");
+      localStorage.removeItem("ClosestStationAt");
+    }
     
   }
 

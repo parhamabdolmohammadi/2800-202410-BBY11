@@ -24,26 +24,29 @@
       <div class="station-detail-row">
         <dt><span class="material-symbols-outlined" aria-hidden="true">tag</span>Tracking number</dt>
         <dd class="confirm-tracking">
-          <span id="tracking-number"><%= total ? orderNumber : '' %></span>
-          <% if (total) { %>
-            <button type="button" class="confirm-copy" id="copy-tracking" title="Copy tracking number" aria-label="Copy tracking number">
-              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
-            </button>
-          <% } %>
+          <span id="tracking-number"><%= orderNumber %></span>
+          <button type="button" class="confirm-copy" id="copy-tracking" title="Copy tracking number" aria-label="Copy tracking number">
+            <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+          </button>
         </dd>
       </div>
       <div class="station-detail-row">
         <dt><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>Robo service</dt>
-        <!-- Filled in by confirmation.js -->
-        <dd id="service"></dd>
+        <dd id="service"><%= service %></dd>
       </div>
+      <% if (stationName) { %>
+      <div class="station-detail-row">
+        <dt><span class="material-symbols-outlined" aria-hidden="true">location_on</span>Station</dt>
+        <dd><%= stationName %></dd>
+      </div>
+      <% } %>
       <div class="station-detail-row">
         <dt><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Estimated delivery</dt>
         <dd><span class="station-detail-distance">In 25 minutes</span></dd>
       </div>
       <div class="station-detail-row station-detail-price">
         <dt><span class="material-symbols-outlined" aria-hidden="true">payments</span>Total paid</dt>
-        <dd id="price"></dd>
+        <dd id="price">$<%= total %></dd>
       </div>
     </dl>
 

@@ -123,3 +123,29 @@ function undoDescription(serviceID) {
 
 });
 
+
+
+/**
+ * "Order Service": fill in the nearest in-stock station when the button is CLICKED
+ * (map2.js finds it in the background, often after the cards are built).
+ * Used only if it was found in the last 30 minutes; otherwise (location not ready,
+ * blocked, or no station with robots nearby) the user picks one on the Stations page.
+ * Works for every service card, including search results (MainPageSearchingAlgorithm.js).
+ */
+const CLOSEST_STATION_MAX_AGE_MS = 30 * 60 * 1000;
+document.addEventListener('submit', function (e) {
+   const form = e.target;
+   if (!form.matches || !form.matches('form[action="/displayStation"]')) return;
+
+   const stationId = localStorage.getItem('ClosestStationID');
+   const foundAt = Number(localStorage.getItem('ClosestStationAt'));
+   const fresh = stationId && stationId !== 'undefined' && foundAt && Date.now() - foundAt < CLOSEST_STATION_MAX_AGE_MS;
+
+   if (!fresh) {
+      e.preventDefault();
+      window.location.href = '/stations';
+      return;
+   }
+   form.querySelector('.stationInput').value = stationId;
+   form.querySelector('.DistanceInput').value = localStorage.getItem('ClosestStationDistance') || '';
+}, true);

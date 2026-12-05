@@ -35,6 +35,7 @@
     <!-- IDs are filled in by businessCheckout.js; field names are read by the /addRobot route -->
     <form action="/addRobot" method="post">
       <input type="hidden" name="station" id="station" value="">
+      <input type="hidden" name="distance" value="<%= distance %>">
 
       <article class="card-style station-card station-detail-card" data-reveal>
         <header class="station-card-header">
@@ -94,5 +95,10 @@
   const distance1 = <%- JSON.stringify(distance) %>;
 </script>
 <script src="/businessCheckout.js"></script>
+<% if (locals.error === 'number') { %>
+<script>
+  Popup.alert({ icon: 'error', title: 'Too many robots', text: 'A station holds at most 20 robots. Please choose a smaller number.' });
+</script>
+<% } %>
 <script src="/reveal.js"></script>
 <%- include("templates/footer") %>

@@ -563,179 +563,190 @@ app.get('/main', async (req, res) => {
     res.render("main", { services, username, stations, currentUserName });
 });
 
-//loads the checkout page and checks if remember is true to load the saved payment information
-app.get('/checkout', sessionValidation, async (req, res) => {
-    req.session.order = null;
-    let stationId = req.query.stationId;
-    let userId = new ObjectId(req.session._id);
-    let result = await userCollection.findOne({ _id: userId }, { projection: { remember: 1 } });
-    let remember = ""
-    try {
-        remember = result.remember;
-    } catch (error) {
-        console.error("Cannot find remember", error.message);
-    }
-    if (remember) {
-        let paypalEmail = "";
-        let cardnumber = "";
-        let expirydate = "";
-        let cvv = "";
-        let address = ""
-        const user = await userCollection.findOne({ _id: userId }, { projection: { cardnumber: 1, expirydate: 1, cvv: 1, paypalEmail: 1, address: 1 } });
-        try {
-            paypalEmail = CryptoJS.AES.decrypt(user.paypalEmail, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
-        } catch (error) {
-            console.error("Cannot find paypalEmail", error.message);
-        }
-        try {
-            address = CryptoJS.AES.decrypt(user.address, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
-        } catch (error) {
-            console.error("Cannot find address", error.message);
-        }
+/* ==========================================================
+   Ordering a robot (fake payments: any card/PayPal details in the
+   right format go through; nothing is charged).
 
+   /checkout          shows the form (service + station come from the browser)
+   POST /submit-payment checks everything, takes one robot from the station
+                       and saves the order: the ONLY place an order is created
+   /confirmation      shows the order that was just placed (read-only)
+   Robots come back to their station ROBOT_RETURN_MS after the order
+   (returnDueRobots below, saved in the order so it survives restarts).
+   ========================================================== */
+const PAYMENT_TYPES = ['credit', 'paypal'];
+const ROBOT_RETURN_MS = 1000 * 60 * 60; // 1 hour
 
-        try {
-            cardnumber = CryptoJS.AES.decrypt(user.cardnumber, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
-        } catch (error) {
-            console.error("Cannot find cardnumber", error.message);
-        }
-
-        try {
-            expirydate = CryptoJS.AES.decrypt(user.expirydate, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
-        } catch (error) {
-            console.error("Cannot find expirydate", error.message);
-        }
-
-        try {
-            cvv = CryptoJS.AES.decrypt(user.cvv, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
-        } catch (error) {
-            console.error("Cannot find cvv", error.message);
-        }
-        res.render("checkout", { query: req.query, remember: true, paypalEmail: paypalEmail, cardnumber: cardnumber, expirydate: expirydate, cvv: cvv, address: address, username: req.session.username });
-    } else {
-        res.render("checkout", { query: req.query, remember: false, username: req.session.username });
-    }
-});
-
-//takes the payment information and stores it in the database
-//checks the payment method to get the correct data and if remember is true to store the information
-app.post('/submit-payment', sessionValidation, async (req, res) => {
-    let stationId = req.body.stationID;
-    let paymentType = req.body.paymentType;
-    let address = req.body.address;
-
-    try {
-        let userId = new ObjectId(req.session._id);
-        let remember = req.body.remember;
-        if (remember === "on") {
-            await userCollection.findOneAndUpdate({ _id: userId }, { $set: { remember: true } });
-        } else {
-            await userCollection.findOneAndUpdate({ _id: userId }, { $set: { remember: false } });
-        }
-        if (paymentType === "credit") {
-            let cardnumber = req.body.cardnumber;
-            let expirydate = req.body.expirydate;
-            let cvv = req.body.cvv;
-
-            if (!cardnumber || !expirydate || !cvv) {
-                res.redirect('/checkout?type=credit&stationId=' + stationId + '&error=emptycc');
-                return;
-            }
-
-            const encryptedCardNumber = CryptoJS.AES.encrypt(cardnumber, key, { iv: iv }).toString();
-            const encryptedExpirydate = CryptoJS.AES.encrypt(expirydate, key, { iv: iv }).toString();
-            const encryptedCvv = CryptoJS.AES.encrypt(cvv, key, { iv: iv }).toString();
-            await userCollection.findOneAndUpdate({ _id: userId },
-                { $set: { cardnumber: encryptedCardNumber, expirydate: encryptedExpirydate, cvv: encryptedCvv } });
-            removeRobotFromDatabase(stationId)
-
-        } else if (paymentType === "paypal") {
-            let paypalEmail = req.body.paypalEmail;
-            if (!paypalEmail) {
-                res.redirect('/checkout?type=paypal&stationId=' + stationId + '&error=emptypp');
-                return;
-            }
-            const encryptedPaypalEmail = CryptoJS.AES.encrypt(paypalEmail, key, { iv: iv }).toString();
-            await userCollection.findOneAndUpdate({ _id: userId }, { $set: { paypalEmail: encryptedPaypalEmail } });
-            removeRobotFromDatabase(stationId)
-        }
-        let encryptedAddress = CryptoJS.AES.encrypt(address, key, { iv: iv }).toString();
-        await userCollection.findOneAndUpdate({ _id: userId }, { $set: { address: encryptedAddress } });
-
-    } catch (e) {
-        console.log(e);
-    }
-
-    res.redirect('/confirmation?paymentType=' + paymentType);
-});
-
-
-//after checking out is submitted it removes, then later adds a robot to the database from the correct station
-async function removeRobotFromDatabase(stationId) {
-    try {
-        let station = await stationsCollection.findOne({ _id: new ObjectId(stationId) });
-        current = station.robots_in_stock;
-        await stationsCollection.updateOne({ _id: new ObjectId(stationId) }, { $set: { robots_in_stock: current - 1 } });
-
-        setTimeout(() => {
-            current = station.robots_in_stock;
-            current++;
-            stationsCollection.updateOne({ _id: new ObjectId(stationId) }, { $set: { robots_in_stock: current } });
-        }, 1000 * 60 * 60);
-    } catch (e) {
-        console.log(e);
-    }
+// Same math as checkout.js: subtotal + PST 7% + GST 5%, each tax rounded to cents (min $0.01)
+function orderTotal(price) {
+    const tax = (rate) => Math.max(0.01, Math.round(price * rate * 100) / 100);
+    return Math.round((price + tax(0.07) + tax(0.05)) * 100) / 100;
 }
 
-
-// page after checking out to show the order number and total
-app.get('/confirmation', sessionValidation, async (req, res) => {
-    function generateuuid() {
-        const uuid = uuidv4().replace(/-/g, '');
-        return uuid.slice(0, 24);
+// Fake card checks: format and length only (no real payment)
+function checkPayment(paymentType, body) {
+    if (paymentType === 'paypal') {
+        const { error } = Joi.string().trim().email().max(60).required().validate(body.paypalEmail);
+        return error ? 'paypal' : null;
     }
+    const digits = String(body.cardnumber || '').replace(/[\s-]/g, '');
+    if (!/^\d{13,19}$/.test(digits)) return 'card';
 
-    let total = req.query.total;
-    let paymentType = req.query.paymentType;
-    let service = req.query.service;
-    let orderNumber = generateuuid();
-    let timestamp = new Date().toISOString();
+    const expiry = String(body.expirydate || '').trim().match(/^(\d{1,2})\s*\/\s*(\d{2}|\d{4})$/);
+    if (!expiry) return 'expiry';
+    const month = Number(expiry[1]);
+    const year = Number(expiry[2].length === 2 ? '20' + expiry[2] : expiry[2]);
+    if (month < 1 || month > 12) return 'expiry';
+    const endOfMonth = new Date(year, month, 1); // first day of the next month
+    if (endOfMonth <= new Date()) return 'expired';
 
-    // if statement and order in session was generated by chat gpt
-    //author of that part of this code snippet: ChatGPT
-    //checks if order hasnt been created yet and creates it
-    //order gets cleared when visitiong checkout page
-    //order prevents multiple re-orders by refreshing the page
-    if (!req.session.order && req.query.total != null) {
+    if (!/^\d{3,4}$/.test(String(body.cvv || '').trim())) return 'cvv';
+    return null;
+}
 
+//loads the checkout page and fills in the saved payment details if "remember" is on (never the CVV)
+app.get('/checkout', sessionValidation, async (req, res) => {
+    const user = await userCollection.findOne({ _id: new ObjectId(req.session._id) },
+        { projection: { remember: 1, cardnumber: 1, expirydate: 1, paypalEmail: 1, address: 1 } });
 
-        req.session.order = {
-            orderNumber: orderNumber,
-            total: total,
-            paymentType: paymentType,
-            service: service,
-            timestamp: timestamp
-        };
-
-        if (total != null) {
-            let id = new ObjectId(orderNumber);
-            await ordersCollection.insertOne({
-                _id: id,
-                timestamp: timestamp,
-                paymentType: paymentType,
-                customerId: req.session._id,
-                total: total,
-                service: service
-            });
+    const decrypt = (value) => {
+        try {
+            return value ? CryptoJS.AES.decrypt(value, key, { iv: iv }).toString(CryptoJS.enc.Utf8) : '';
+        } catch (e) {
+            return '';
         }
-    }
+    };
+    const remember = Boolean(user && user.remember);
+    res.render("checkout", {
+        query: req.query,
+        remember: remember,
+        paypalEmail: remember ? decrypt(user.paypalEmail) : '',
+        cardnumber: remember ? decrypt(user.cardnumber) : '',
+        expirydate: remember ? decrypt(user.expirydate) : '',
+        address: remember ? decrypt(user.address) : '',
+        username: req.session.username
+    });
+});
 
-    const order = req.session.order;
-    if (order){
-        orderNumber = order.orderNumber;
-        total = order.total;
+//checks the payment, takes a robot from the station and creates the order
+app.post('/submit-payment', sessionValidation, async (req, res) => {
+    const paymentType = req.body.paymentType;
+    const stationId = String(req.body.stationID || '');
+    const serviceId = String(req.body.serviceID || '');
+    const address = String(req.body.address || '').trim();
+    const remember = req.body.remember === 'on';
+
+    // Back to the form with a message (checkout.ejs shows it)
+    const back = (error) => res.redirect('/checkout?' + new URLSearchParams({
+        type: PAYMENT_TYPES.includes(paymentType) ? paymentType : '',
+        stationId: stationId,
+        error: error
+    }));
+
+    try {
+        // 1. Required: a payment type we support, valid details, an address
+        if (!PAYMENT_TYPES.includes(paymentType)) return back('paytype');
+        const paymentError = checkPayment(paymentType, req.body);
+        if (paymentError) return back(paymentError);
+        if (address.length < 5 || address.length > 100) return back('address');
+
+        // 2. The service and station must exist; the price comes from the database, not the browser
+        if (!ObjectId.isValid(serviceId)) return back('service');
+        const service = await general.findOne({ _id: new ObjectId(serviceId) }, { projection: { name: 1, price: 1 } });
+        if (!service || isNaN(Number(service.price))) return back('service');
+        if (!ObjectId.isValid(stationId)) return back('station');
+
+        // 3. Take one robot, only if there is one (one atomic step, so two orders can't take the same robot)
+        const station = await stationsCollection.findOneAndUpdate(
+            { _id: new ObjectId(stationId), robots_in_stock: { $gt: 0 } },
+            { $inc: { robots_in_stock: -1 } },
+            { projection: { station_name: 1 } }
+        );
+        if (!station) {
+            const exists = await stationsCollection.countDocuments({ _id: new ObjectId(stationId) });
+            return back(exists ? 'stock' : 'station');
+        }
+
+        // 4. Save the order
+        const now = new Date();
+        const orderId = new ObjectId();
+        await ordersCollection.insertOne({
+            _id: orderId,
+            timestamp: now.toISOString(),
+            customerId: req.session._id,
+            paymentType: paymentType,
+            service: service.name,
+            serviceId: serviceId,
+            total: orderTotal(Number(service.price)),
+            stationId: stationId,
+            stationName: station.station_name,
+            address: CryptoJS.AES.encrypt(address, key, { iv: iv }).toString(),
+            returnAt: new Date(now.getTime() + ROBOT_RETURN_MS),
+            returned: false
+        });
+
+        // 5. Remember the details only if asked (never the CVV)
+        const enc = (value) => CryptoJS.AES.encrypt(String(value).trim(), key, { iv: iv }).toString();
+        if (remember) {
+            const saved = { remember: true, address: enc(address) };
+            if (paymentType === 'credit') {
+                saved.cardnumber = enc(String(req.body.cardnumber).replace(/[\s-]/g, ''));
+                saved.expirydate = enc(req.body.expirydate);
+            } else {
+                saved.paypalEmail = enc(req.body.paypalEmail);
+            }
+            await userCollection.updateOne({ _id: new ObjectId(req.session._id) }, { $set: saved, $unset: { cvv: '' } });
+        } else {
+            await userCollection.updateOne({ _id: new ObjectId(req.session._id) },
+                { $set: { remember: false }, $unset: { cardnumber: '', expirydate: '', cvv: '', paypalEmail: '', address: '' } });
+        }
+
+        req.session.lastOrderId = orderId.toString();
+        res.redirect('/confirmation');
+    } catch (e) {
+        console.error('Order failed:', e);
+        back('server');
     }
-    res.render("confirmation", { orderNumber: orderNumber, total: total, username: req.session.username });
+});
+
+// Puts robots back in their station once their order's time is up.
+// Each order is marked "returned" first, so a robot is never returned twice.
+async function returnDueRobots() {
+    try {
+        const due = await ordersCollection.find({ returned: false, returnAt: { $lte: new Date() } })
+            .project({ stationId: 1 }).toArray();
+        for (const order of due) {
+            const claimed = await ordersCollection.updateOne({ _id: order._id, returned: false }, { $set: { returned: true } });
+            if (claimed.modifiedCount !== 1 || !ObjectId.isValid(order.stationId)) continue;
+            // never above the station's total
+            await stationsCollection.updateOne(
+                { _id: new ObjectId(order.stationId), $expr: { $lt: ['$robots_in_stock', '$robots_total_stock'] } },
+                { $inc: { robots_in_stock: 1 } }
+            );
+        }
+    } catch (e) {
+        console.error('Returning robots failed:', e);
+    }
+}
+returnDueRobots();
+setInterval(returnDueRobots, 60 * 1000);
+
+// page after checking out: shows the order /submit-payment just created (refreshing never creates another)
+app.get('/confirmation', sessionValidation, async (req, res) => {
+    const orderId = req.session.lastOrderId;
+    const order = orderId && ObjectId.isValid(orderId)
+        ? await ordersCollection.findOne({ _id: new ObjectId(orderId), customerId: req.session._id })
+        : null;
+    if (!order) {
+        return res.redirect('/history');
+    }
+    res.render("confirmation", {
+        orderNumber: order._id.toString(),
+        total: Number(order.total).toFixed(2),
+        service: order.service,
+        stationName: order.stationName || '',
+        username: req.session.username
+    });
 });
 
 // This code was for deleting and updating services in database. 
@@ -920,14 +931,18 @@ app.get('/saved', async (req, res) => {
 });
 
 //transfer data from stations.ejs to station.js after selecting a location including user distance to location and station information
-app.post('/displayStation', async (req, res) => {
-    const cardId = req.body.data;
+app.post('/displayStation', sessionValidation, async (req, res) => {
+    const cardId = String(req.body.data || '');
     const distance = req.body.data2;
-    console.log("card id and distance: " + cardId, distance)
 
-    const objectId = new ObjectId(cardId);
-
-    const currentStation = await stationsCollection.findOne({ _id: objectId });
+    // No station picked yet (or a broken id): back to the list instead of crashing
+    if (!ObjectId.isValid(cardId)) {
+        return res.redirect('/stations');
+    }
+    const currentStation = await stationsCollection.findOne({ _id: new ObjectId(cardId) });
+    if (!currentStation) {
+        return renderError(res, 404, 'Station not found', 'That station no longer exists. Please pick another one.');
+    }
     res.render('station', { station1: currentStation, distance: distance, cardId: cardId, username: req.session.username });
 });
 
@@ -944,52 +959,71 @@ app.get('/businessCheckout', async (req, res) => {
             },
         }
     );
-    const cardId = req.query.cardId;
+    const cardId = String(req.query.cardId || '');
     const distance = req.query.distance;
+    if (!currentUser || !ObjectId.isValid(cardId)) {
+        return res.redirect('/stations');
+    }
 
-    const objectId = new ObjectId(cardId);
     const services = await general.find({}).project({ _id: 1, name: 1, description: 1, background: 1, price: 1 }).toArray();
+    const currentStation = await stationsCollection.findOne({ _id: new ObjectId(cardId) });
+    if (!currentStation) {
+        return renderError(res, 404, 'Station not found', 'That station no longer exists. Please pick another one.');
+    }
 
-    const currentStation = await stationsCollection.findOne({ _id: objectId });
-
-    res.render('businessCheckout', { station1: currentStation, distance: distance, services, cardId, user_type: currentUser.user_type, username: req.session.username });
+    res.render('businessCheckout', { station1: currentStation, distance: distance, services, cardId, user_type: currentUser.user_type, username: req.session.username, error: req.query.error });
 });
 
-//adds a robot to the database and sends data to page so an order can be created
-app.post('/addRobot', async (req, res) => {
-    const stationId = req.body.station;
-    const station = await stationsCollection.findOne({ _id: new ObjectId(stationId) });
-    const current = station.robots_total_stock;
-    const added = req.body.number;
-    const newStock = current + parseInt(added);
-    await stationsCollection.updateOne({ _id: new ObjectId(stationId) }, { $set: { robots_total_stock: newStock } });
+//business owners add robots to a station (max 20 per station); creates the business order
+const MAX_ROBOTS_PER_STATION = 20;
+app.post('/addRobot', sessionValidation, async (req, res) => {
+    if (!['businessOwner', 'admin'].includes(req.session.user_type)) {
+        return renderError(res, 403, 'Business owners only', 'Only business owners can add robots to a station.');
+    }
+    const stationId = String(req.body.station || '');
+    const added = Number(req.body.number);
+    const backToForm = () => res.redirect('/businessCheckout?' + new URLSearchParams({ cardId: stationId, distance: String(req.body.distance || ''), error: 'number' }));
+
+    if (!ObjectId.isValid(stationId)) return res.redirect('/stations');
+    if (!Number.isInteger(added) || added < 1 || added > MAX_ROBOTS_PER_STATION) return backToForm();
+
+    // Both totals go up (new robots can be rented right away), only if the station stays at 20 or fewer
+    const station = await stationsCollection.findOneAndUpdate(
+        { _id: new ObjectId(stationId), robots_total_stock: { $lte: MAX_ROBOTS_PER_STATION - added } },
+        { $inc: { robots_total_stock: added, robots_in_stock: added } },
+        { projection: { station_name: 1 } }
+    );
+    if (!station) return backToForm();
+
+    const orderId = new ObjectId();
+    await ordersCollection.insertOne({
+        _id: orderId,
+        business: true,
+        timestamp: new Date().toISOString(),
+        customerId: req.session._id,
+        stationId: stationId,
+        stationName: station.station_name,
+        robotsAdded: added
+    });
+    req.session.lastBusinessOrderId = orderId.toString();
     res.redirect('/businessConfirmation');
 });
 
-//creates an order for the business owner, doesnt have order in session to prevent mutliple orders *yet* (could be added, not enough time)
-app.get('/businessConfirmation', sessionValidation, (req, res) => {
-    function generateuuid() {
-        const uuid = uuidv4().replace(/-/g, '');
-        return uuid.slice(0, 24);
+//shows the business order /addRobot just created (refreshing never creates another)
+app.get('/businessConfirmation', sessionValidation, async (req, res) => {
+    const orderId = req.session.lastBusinessOrderId;
+    const order = orderId && ObjectId.isValid(orderId)
+        ? await ordersCollection.findOne({ _id: new ObjectId(orderId), customerId: req.session._id, business: true })
+        : null;
+    if (!order) {
+        return res.redirect('/stations');
     }
-    let orderNumber = generateuuid();
-    let timestamp = new Date().toISOString();
-
-    res.render("businessConfirmation", { orderNumber: orderNumber, username: req.session.username });
-    let id = new ObjectId(orderNumber);
-    ordersCollection.insertOne({
-        _id: id,
-        business: true,
-        timestamp: timestamp,
-        customerId: req.session._id
-    });
-
+    res.render("businessConfirmation", { orderNumber: order._id.toString(), username: req.session.username });
 });
 
-app.get('/station', async (req, res) => {
-
-
-    res.render("station", { username: req.session.username });
+// The station page needs a station picked on /stations (POST /displayStation)
+app.get('/station', (req, res) => {
+    res.redirect('/stations');
 });
 
 
@@ -1211,7 +1245,8 @@ app.get('/history', async (req, res) => {
     }
     
     // Compare user id which is stored in session to customer id in database. Additionally, it ensure that business owner record is not fetched.
-    const history = await orders.find({ customerId: req.session._id, business: { $ne: true } }).project({}).toArray()
+    // (the encrypted delivery address stays on the server)
+    const history = await orders.find({ customerId: req.session._id, business: { $ne: true } }).project({ address: 0 }).toArray()
     var username = req.session.username;
     const historyUrl = [];
 

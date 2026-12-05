@@ -15,8 +15,9 @@
 <main class="station-detail checkout-page">
   <!-- Field names and IDs are used by checkout.js and the /submit-payment route: keep them. -->
   <form class="checkout-form" action="submit-payment" method="post">
-    <input hidden name="stationID" id="stationID" value="">
-    <span id="stationId" hidden></span>
+    <%# Filled in by checkout.js from the service + station picked earlier; the server looks up the price itself %>
+    <input hidden name="stationID" id="stationID" value="<%= query.stationId || '' %>">
+    <input hidden name="serviceID" id="serviceID" value="">
 
     <!-- 1. Payment method -->
     <article class="card-style station-card station-detail-card" data-reveal>
@@ -53,7 +54,7 @@
             <span class="checkout-field-label">PayPal email</span>
             <span class="checkout-input">
               <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-              <input type="email" name="paypalEmail" placeholder="you@example.com" value="<%= remember ? paypalEmail : '' %>">
+              <input type="email" name="paypalEmail" placeholder="you@example.com" maxlength="60" autocomplete="email" required value="<%= remember ? paypalEmail : '' %>">
             </span>
           </label>
         </div>
@@ -63,7 +64,8 @@
             <span class="checkout-field-label">Card number</span>
             <span class="checkout-input">
               <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
-              <input type="text" name="cardnumber" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" value="<%= remember ? cardnumber : '' %>">
+              <input type="text" name="cardnumber" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000"
+                required maxlength="23" pattern="[0-9 \-]{13,23}" title="13 to 19 digits" value="<%= remember ? cardnumber : '' %>">
             </span>
           </label>
           <div class="checkout-field-row">
@@ -71,14 +73,17 @@
               <span class="checkout-field-label">Expiry date</span>
               <span class="checkout-input">
                 <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-                <input type="text" name="expirydate" autocomplete="cc-exp" placeholder="MM/YY" value="<%= remember ? expirydate : '' %>">
+                <input type="text" name="expirydate" autocomplete="cc-exp" placeholder="MM/YY"
+                  required maxlength="7" pattern="(0?[1-9]|1[0-2]) ?/ ?([0-9]{2}|[0-9]{4})" title="Month and year, like 08/27" value="<%= remember ? expirydate : '' %>">
               </span>
             </label>
             <label class="checkout-field">
               <span class="checkout-field-label">CVC / CVV</span>
               <span class="checkout-input">
                 <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                <input type="text" name="cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="000" value="<%= remember ? cvv : '' %>">
+                <%# The CVV is never saved, so it always starts empty %>
+                <input type="text" name="cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="000"
+                  required maxlength="4" pattern="[0-9]{3,4}" title="3 or 4 digits" value="">
               </span>
             </label>
           </div>
@@ -123,7 +128,7 @@
         <span class="checkout-field-label">Delivery address</span>
         <span class="checkout-input">
           <span class="material-symbols-outlined" aria-hidden="true">home_pin</span>
-          <input value="<%= remember ? address : '' %>" required type="text" name="address" autocomplete="street-address" placeholder="Enter your address">
+          <input value="<%= remember ? address : '' %>" required minlength="5" maxlength="100" type="text" name="address" autocomplete="street-address" placeholder="Enter your address">
         </span>
       </label>
 
@@ -148,12 +153,25 @@
 
     <script src="/checkout.js"></script>
     <script src="/reveal.js"></script>
-    <script>
-        <% if (query.error==="emptypp") { %>
-          Popup.alert({ icon: 'error', title: 'Check your PayPal email', text: 'Please enter a valid email address.' });
-        <% } else if (query.error==="emptycc") {%>
-            Popup.alert({ icon: 'error', title: 'Missing card details', text: 'Please fill out all card fields.' });
-        <% } %>
+    <%# Errors sent back by /submit-payment (?error=...) %>
+    <% const checkoutErrors = {
+         paytype: ['Choose a payment method', 'Please pick PayPal or Credit card.'],
+         paypal:  ['Check your PayPal email', 'Please enter a valid email address.'],
+         card:    ['Check your card number', 'A card number has 13 to 19 digits.'],
+         expiry:  ['Check the expiry date', 'Enter the month and year, like 08/27.'],
+         expired: ['Card expired', 'That expiry date has already passed.'],
+         cvv:     ['Check the CVV', 'The CVV is the 3 or 4 digits on the back of the card.'],
+         address: ['Check your address', 'Please enter a delivery address (5 to 100 characters).'],
+         service: ['Pick a service first', 'Your service could not be found. Please choose one from the Home page.'],
+         station: ['Pick a station first', 'That station could not be found. Please choose one on the Stations page.'],
+         stock:   ['Out of stock', 'This station has no robots left right now. Please pick another station.'],
+         server:  ['Something went wrong', 'Your order was not placed. Please try again.']
+       };
+       const checkoutError = checkoutErrors[query.error]; %>
+    <% if (checkoutError) { %>
+      <script>
+        Popup.alert({ icon: 'error', title: <%- JSON.stringify(checkoutError[0]) %>, text: <%- JSON.stringify(checkoutError[1]) %> });
       </script>
+    <% } %>
 
     <%- include("templates/footer") %>

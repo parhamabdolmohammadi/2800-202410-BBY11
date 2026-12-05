@@ -1,59 +1,36 @@
-let serviceName = localStorage.getItem('ServiceName');
-let servicePrice = localStorage.getItem('ServicePrice');
-let stationId = localStorage.getItem('StationID');
-let pst = servicePrice * 0.07;
-let gst = servicePrice * 0.05;
+/**
+ * Checkout page: shows the order summary and fills the hidden form fields.
+ * The service and station were picked earlier and saved in localStorage
+ * (Home page / station page). The server looks up the real price itself,
+ * so this summary is only for display.
+ */
+const serviceId = localStorage.getItem('ServiceID') || '';
+const serviceName = localStorage.getItem('ServiceName') || '';
+const servicePrice = Number(localStorage.getItem('ServicePrice'));
+const stationId = document.getElementById('stationID').value || localStorage.getItem('StationID') || '';
 
-if (serviceName.length > 10) {
-  serviceName = serviceName.substring(0, 15) + "...";
-}
-
-// Rounding to 2 decimal points
-pst = parseFloat(pst.toFixed(2));
-gst = parseFloat(gst.toFixed(2));
-
-if (pst < 0.01) {
-  pst = 0.01;
-}
-if (gst < 0.01) {
-  gst = 0.01;
-}
-
-
-
-console.log("rounded gst: " + gst + " pst: " + pst);
-gst = parseFloat(gst);
-pst = parseFloat(pst);
-
-let total = parseFloat((parseFloat(servicePrice) + pst + gst).toFixed(2));
-
-document.getElementById('stationId').value = stationId;
+document.getElementById('serviceID').value = serviceId;
 document.getElementById('stationID').value = stationId;
-// (Station ID is kept hidden; it's only needed for the form)
 
-document.addEventListener('DOMContentLoaded', (event) => {
-  const links = document.querySelectorAll('.dynamic-link');
-  links.forEach(link => {
-    let currentHref = new URL(link.href);
-    currentHref.searchParams.append('stationId', stationId);
-    link.href = currentHref.toString();
-  });
+// Same math as the server (orderTotal in index.js): each tax rounded to cents, at least $0.01
+const money = (n) => '$' + n.toFixed(2);
+const tax = (rate) => Math.max(0.01, Math.round(servicePrice * rate * 100) / 100);
+
+if (serviceName && !isNaN(servicePrice)) {
+  const pst = tax(0.07);
+  const gst = tax(0.05);
+  document.getElementById('Selected-service').textContent = serviceName.length > 18 ? serviceName.substring(0, 15) + '...' : serviceName;
+  document.getElementById('Selected-price').textContent = money(servicePrice);
+  document.getElementById('pst').textContent = money(pst);
+  document.getElementById('gst').textContent = money(gst);
+  document.getElementById('total').textContent = money(Math.round((servicePrice + pst + gst) * 100) / 100);
+} else {
+  document.getElementById('Selected-service').textContent = 'No service selected';
+}
+
+// Keep the station when switching between PayPal and Credit card
+document.querySelectorAll('.dynamic-link').forEach(link => {
+  const url = new URL(link.href);
+  url.searchParams.set('stationId', stationId);
+  link.href = url.toString();
 });
-
-if (pst.toString().split('.')[1].length < 2) {
-  pst = pst + "0";
-}
-
-if (gst.toString().split('.')[1].length < 2) {
-  gst = gst + "0";
-}
-
-if (total.toString().split('.')[1].length < 2) {
-  total = total + "0";
-} 
-
-document.getElementById('pst').innerHTML = '$' + pst;
-document.getElementById('gst').innerHTML = '$' + gst;
-document.getElementById('total').innerHTML = '$' + total;
-document.getElementById('Selected-service').innerHTML = serviceName;
-document.getElementById('Selected-price').innerHTML = '$' + servicePrice;
