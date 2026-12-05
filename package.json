@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Team Name: BBY-11\r Team Members: \r - Person 1 Coda Miles\r - Person 2 Parham Abdolmohammadi\r - Person 3 Shayan Nikpour\r - Person 4 Seohyeon Park\r - Person 5 Jason Lau\r ## More details to come\r TBA",
   "main": "index.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "echo browserify-ing clientSideValidator.js && browserify clientSideValidator.js -o public/clientSideValidator-client.js",

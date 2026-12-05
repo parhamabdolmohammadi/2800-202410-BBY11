@@ -23,7 +23,6 @@ const nodemailer = require('nodemailer');
 //Edit-profile
 const bodyParser = require('body-parser');
 const { MongoClient, ObjectId } = require('mongodb');
-const uri = 'mongodb+srv://Seohyeon:Qkrtjgus8663!@atlascluster.u56alig.mongodb.net/AtlasCluster?retryWrites=true&w=majority';
 
 const passport = require('passport');
 const { googleEnabled } = require('./auth');
@@ -129,11 +128,19 @@ function isLoggedIn(req, res, next) {
 }
 
 
+// Hosting: the host's HTTPS proxy sits in front of the app; trust it so we know the
+// connection is secure. "auto" = Secure cookie on HTTPS, normal cookie on local http.
+app.set('trust proxy', 1);
 app.use(session({
     secret: node_session_secret,
     store: mongoStore,
     saveUninitialized: false,
-    resave: true
+    resave: true,
+    cookie: {
+        httpOnly: true,     // page scripts can't read the login cookie
+        secure: 'auto',
+        sameSite: 'lax'     // not sent on forms posted from other sites
+    }
 }
 ));
 app.use(passport.initialize());
@@ -513,34 +520,17 @@ app.get('/logout', (req, res) => {
 //This code snippet has been generated with the help of ChatGPT
 //Source: https://chatgpt.com/
 //Removing the user account from the database
-app.get('/deleteAccount', (req, res) => {
-    async function deleteUserAccount(userId) {
-        const uri = 'mongodb+srv://Seohyeon:Qkrtjgus8663!@atlascluster.u56alig.mongodb.net/AtlasCluster?retryWrites=true&w=majority';
-        const client = new MongoClient(uri, { useNewUrlParser: true, useUnifiedTopology: true });
-
-        try {
-            await client.connect();
-            const database = client.db('AtlasCluster');
-            const collection = database.collection('users');
-
-            const result = await collection.deleteOne({ _id: new ObjectId(userId) });
-
-            if (result.deletedCount === 1) {
-                console.log('Successfully deleted one document.');
-            } else {
-                console.log('No documents matched the query. Deleted 0 documents.');
-            }
-        } catch (err) {
-            console.error('An error occurred while deleting the user account:', err);
-        } finally {
-            await client.close();
+app.get('/deleteAccount', sessionValidation, async (req, res) => {
+    // Same database connection as the rest of the app (settings in .env)
+    try {
+        const result = await userCollection.deleteOne({ _id: new ObjectId(req.session._id) });
+        if (result.deletedCount !== 1) {
+            console.log('Delete account: no user matched', req.session._id);
         }
+    } catch (err) {
+        console.error('An error occurred while deleting the user account:', err);
     }
-
-    let userId = new ObjectId(req.session._id);
-    deleteUserAccount(userId);
-
-    res.redirect('/logout')
+    res.redirect('/logout');
 });
 
 // Route for main page.
@@ -773,12 +763,18 @@ if (isNewDataInserted) {
 // general.deleteMany({})
 
 
+// Escapes regex special characters so text is searched as-is
+function escapeRegex(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // User search services in main page. The query will be captured in this method.
 app.post('/search', async (req, res) => {
     const query = req.body.query;
 
-    // i tag for case-insensitive matching.
-    const regex = new RegExp(query, 'i'); 
+    // i tag for case-insensitive matching. The text is matched literally (special
+    // characters escaped), so a crafted search can't freeze the server.
+    const regex = new RegExp(escapeRegex(String(query || '').slice(0, 60)), 'i');
 
     // Find service with query that user provided.
     // Store id, name, description, background, and price data.
@@ -883,7 +879,7 @@ app.post('/resetPassword', async (req, res) => {
 
 
 //Displaying all the stations and maps based on users geolocation 
-app.get('/stations', async (req, res) => {
+app.get('/stations', sessionValidation, async (req, res) => {
     try {
         const stations = await stationsCollection.find({}).toArray();
         // Only what the page needs (never the password hash); local so requests don't share it
@@ -897,7 +893,7 @@ app.get('/stations', async (req, res) => {
 });
 
 //In the stations.ejs They can bookmark any station they want it would be transferred to bookmarked stations in saved.ejs
-app.post('/editBookmark', async (req, res) => {
+app.post('/editBookmark', sessionValidation, async (req, res) => {
     const cardId = req.body.data;
     const currentUserName = await userCollection.findOne({ username: req.session.username });
 
@@ -917,7 +913,7 @@ app.post('/editBookmark', async (req, res) => {
 });
 
 // Bookmarked stations which is bookmarked in stations.ejs
-app.get('/saved', async (req, res) => {
+app.get('/saved', sessionValidation, async (req, res) => {
     try {
         const stations = await stationsCollection.find({}).toArray();
         // Only what the page needs (never the password hash); local variable so requests don't share it
@@ -947,7 +943,7 @@ app.post('/displayStation', sessionValidation, async (req, res) => {
 });
 
 //gets data needed for correct station to be displayed for business owner
-app.get('/businessCheckout', async (req, res) => {
+app.get('/businessCheckout', sessionValidation, async (req, res) => {
 
     const currentUser = await userCollection.findOne(
         { username: req.session.username },
@@ -1028,7 +1024,7 @@ app.get('/station', (req, res) => {
 
 
 //bussiness owner submission form to become a business owner only user is authorized
-app.get('/bussinessOwnerForm', async (req, res) => {
+app.get('/bussinessOwnerForm', sessionValidation, async (req, res) => {
     const currentUser = await userCollection.findOne(
         { username: req.session.username },
         {
@@ -1055,7 +1051,7 @@ app.get('/bussinessOwnerForm', async (req, res) => {
 
 //submit business owners data after submission sends them a confirmation email and redirect them to saved.js
 //their request will be stored in a card in admin page
-app.post('/bussinessOwnerSubmission', async (req, res) => {
+app.post('/bussinessOwnerSubmission', sessionValidation, async (req, res) => {
     let name = req.body.first_name;
     let lastname = req.body.last_name;
     let email = req.body.email;
@@ -1108,7 +1104,7 @@ app.post('/bussinessOwnerSubmission', async (req, res) => {
 
 
 //confirmation page after user signs up to become a business owner
-app.get('/bussinessOwnerSignupConfirmation', async (req, res) => {
+app.get('/bussinessOwnerSignupConfirmation', sessionValidation, async (req, res) => {
 
     res.render("bussinessOwnerSignupConfirmation", { email: req.session.email, username: req.session.username });
 })
@@ -1119,7 +1115,7 @@ app.get('/admin', sessionValidation, adminAuthorization, async (req, res) => {
     res.render("admin", { users: result, username: req.session.username });
 });
 // if in admin a request is approved this will happen
-app.post('/PromoteToBusinessOwner', async (req, res) => {
+app.post('/PromoteToBusinessOwner', sessionValidation, adminAuthorization, async (req, res) => {
     let user_id = req.body.data;
 
     const objectId = new ObjectId(user_id);
@@ -1128,7 +1124,7 @@ app.post('/PromoteToBusinessOwner', async (req, res) => {
     res.redirect("/admin");
 });
 // if in admin a request is not approved this will happen
-app.post('/DemoteToUser', async (req, res) => {
+app.post('/DemoteToUser', sessionValidation, adminAuthorization, async (req, res) => {
     let user_id = req.body.data;
 
     const objectId = new ObjectId(user_id);
@@ -1228,10 +1224,12 @@ The Robo Rental Team \n\nPrivacy Policy: https://two800-202410-bby11-1-dogh.onre
 }
 
 const sendEmails = process.env.SEND_EMAILS_PAGE_NAME;
-app.get("/" + sendEmails, (req, res) => {
-    sendAllEmails();
-    res.redirect('/');
-});
+if (sendEmails) {
+    app.get("/" + sendEmails, sessionValidation, adminAuthorization, (req, res) => {
+        sendAllEmails();
+        res.redirect('/');
+    });
+}
 
 
 // Fetch orders data based on customer ID. 
@@ -1265,7 +1263,7 @@ app.get('/history', async (req, res) => {
 })
 
 // Before accessing to admin page, the user will be evaluated whether they are administrator or not.
-app.get('/adminService', adminAuthorization, async (req, res) => {
+app.get('/adminService', sessionValidation, adminAuthorization, async (req, res) => {
     try {
         // Fetch services from the database.
         const services = await general.find({}).project({ _id: 1, name: 1, description: 1, background: 1, price: 1 }).toArray();
@@ -1279,7 +1277,7 @@ app.get('/adminService', adminAuthorization, async (req, res) => {
     }
 });
 // Update service information.
-app.post('/update', async (req, res) => {
+app.post('/update', sessionValidation, adminAuthorization, async (req, res) => {
 
     // Receive values from user.
     const id = req.body.modalId;
@@ -1324,7 +1322,7 @@ const fileFilter = (req, file, cb) => {
 
 const upload = multer({ storage: storage, fileFilter: fileFilter })
 
-app.post('/create', async (req, res) => {
+app.post('/create', sessionValidation, adminAuthorization, async (req, res) => {
 
     // Check if the image is valid.
     upload.single('image')(req, res, (err) => {
@@ -1356,7 +1354,7 @@ app.post('/create', async (req, res) => {
 // Delete image file from VS code.
 // Generated by chat gpt 3.5
 // @author https://chat.openai.com/
-app.post('/delete', async (req, res) => {
+app.post('/delete', sessionValidation, adminAuthorization, async (req, res) => {
     const name = req.body.cardName
 
     // Find background url of service in database with provided name data.
