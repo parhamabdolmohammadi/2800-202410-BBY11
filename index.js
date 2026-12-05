@@ -82,6 +82,12 @@ const stationsCollection = database.db(mongodb_database2).collection('Stations')
 
 app.set('view engine', 'ejs');
 
+// Make the Google Maps key (from .env) available to every view
+app.use((req, res, next) => {
+    res.locals.googleMapsApiKey = process.env.GOOGLE_MAPS_API_KEY || '';
+    next();
+});
+
 app.use(express.urlencoded({ extended: false }));
 
 app.use(express.json());
