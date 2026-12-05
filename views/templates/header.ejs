@@ -83,10 +83,16 @@
         <% if (atIndexPage == false) { %>
         <!-- If not at index page, don't load the navbar options -->
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
-          aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
+        <div class="d-flex align-items-center gap-2">
+          <a href="/setting" class="nav-settings-icon <% if (currentURL == '/setting') { %>nav-settings-icon-active<% } %>"
+            title="Settings" aria-label="Settings">
+            <span class="material-symbols-outlined">settings</span>
+          </a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+            aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+        </div>
         <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
           <div class="offcanvas-header" style="padding-bottom:0px">
             <h5 class="offcanvas-title" id="offcanvasNavbarLabel"><span class="fs-4">&nbsp;Robo Rental <p
