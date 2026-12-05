@@ -1,5 +1,5 @@
 .setting-link {
-    background-color: #007EA7;
+    background-color: #5c636a;
 }
 
 .setting-link-section {
@@ -16,7 +16,7 @@
     text-align: center;
     text-decoration: none;
     color: black;
-    border: 3px solid #001845;
+    border: 3px solid #1e2124;
     border-radius: 10px;
     transition: all 0.3s ease;
     font-size: 1.5em;
@@ -26,7 +26,7 @@
 }
 
 .setting-link:hover {
-    background-color: #003249 ;
+    background-color: #2b2f33 ;
     color: white;
 }
 

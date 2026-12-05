@@ -1,11 +1,18 @@
 /* ---------- Navbar: frosted glass, RoboRental blue fading into the blurred page ---------- */
 .nav-main-color {
     /* Blue tint fades from top to bottom, revealing more of the page behind it */
-    background: linear-gradient(to bottom,
-        rgba(0, 126, 167, 0.95) 0%,
-        rgba(0, 126, 167, 0.75) 35%,
-        rgba(0, 126, 167, 0.4) 70%,
-        rgba(0, 126, 167, 0.15) 100%);
+    background:
+        /* soft diagonal shine, like light on brushed metal */
+        linear-gradient(115deg,
+            rgba(255, 255, 255, 0) 30%,
+            rgba(255, 255, 255, 0.12) 45%,
+            rgba(255, 255, 255, 0) 60%),
+        /* gunmetal fading into the blurred page */
+        linear-gradient(to bottom,
+            rgba(58, 63, 68, 0.96) 0%,
+            rgba(74, 80, 86, 0.78) 35%,
+            rgba(92, 99, 106, 0.42) 70%,
+            rgba(92, 99, 106, 0.15) 100%);
     /* Whatever scrolls under the navbar shows through blurred (frosted glass) */
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     backdrop-filter: blur(14px) saturate(140%);
@@ -29,7 +36,7 @@
 .nav-main-color .nav-settings-icon-active,
 .nav-main-color .nav-settings-icon-active:hover {
     background-color: #fff;
-    color: #003249;
+    color: #2b2f33;
 }
 
 .nav-main-color .nav-settings-icon:focus-visible {
@@ -58,7 +65,7 @@
 
 .nav-settings-icon:hover {
     background-color: rgba(255, 255, 255, 0.25);
-    color: #003249;
+    color: #2b2f33;
 }
 
 .nav-settings-icon:hover .material-symbols-outlined {
@@ -71,13 +78,13 @@
 }
 
 .nav-settings-icon-active {
-    background-color: #003249;
+    background-color: #2b2f33;
     color: white;
 }
 
 .nav-settings-icon-active:hover {
     color: white;
-    background-color: #003249;
+    background-color: #2b2f33;
 }
 
 
@@ -95,7 +102,7 @@ button.nav-settings-icon {
 
 .nav-settings-icon-open {
     background-color: rgba(255, 255, 255, 0.25);
-    color: #003249;
+    color: #2b2f33;
 }
 
 /* Half a turn while the menu is open; spins back when it closes */
@@ -112,7 +119,7 @@ button.nav-settings-icon {
     padding: 8px;
     background: #fff;
     border-radius: 14px;
-    box-shadow: 0 12px 32px rgba(0, 50, 73, 0.22);
+    box-shadow: 0 12px 32px rgba(43, 47, 51, 0.22);
     z-index: 1050;
 }
 
@@ -154,9 +161,9 @@ button.nav-settings-icon {
     gap: 8px;
     padding: 8px 12px 12px;
     margin-bottom: 4px;
-    border-bottom: 1px solid #edf1f4;
+    border-bottom: 1px solid #eeeff1;
     font-weight: 600;
-    color: #003249;
+    color: #2b2f33;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -164,7 +171,7 @@ button.nav-settings-icon {
 
 .settings-menu-user .material-symbols-outlined {
     font-size: 26px;
-    color: #007EA7;
+    color: #5c636a;
 }
 
 .settings-menu-item {
@@ -173,20 +180,20 @@ button.nav-settings-icon {
     gap: 10px;
     padding: 10px 12px;
     border-radius: 10px;
-    color: #263c47;
+    color: #2e3236;
     font-size: 15px;
     text-decoration: none;
 }
 
 .settings-menu-item:hover,
 .settings-menu-item:focus-visible {
-    background-color: #f0f5f8;
-    color: #003249;
+    background-color: #f1f2f3;
+    color: #2b2f33;
 }
 
 .settings-menu-item .material-symbols-outlined {
     font-size: 20px;
-    color: #546e7a;
+    color: #5f6469;
 }
 
 .settings-menu-danger,
@@ -202,7 +209,7 @@ button.nav-settings-icon {
 .settings-menu-divider {
     height: 1px;
     margin: 6px 0;
-    background: #edf1f4;
+    background: #eeeff1;
 }
 
 /* ---------- Navbar brand (logo + name) ---------- */
@@ -224,13 +231,13 @@ button.nav-settings-icon {
     justify-content: center;
     background: #fff;
     border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(0, 50, 73, 0.25);
+    box-shadow: 0 2px 6px rgba(43, 47, 51, 0.25);
     transition: transform 0.25s ease;
 }
 
 .brand-icon {
     font-size: 28px;
-    color: #003249;
+    color: #2b2f33;
     /* Line thickness: 100 = thin ... 400 = regular ... 700 = bold */
     font-variation-settings: 'wght' 400, 'FILL' 0;
 }

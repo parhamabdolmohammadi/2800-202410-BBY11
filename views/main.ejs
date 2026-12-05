@@ -1,109 +1,114 @@
 <%- include("templates/header") %>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    var link = document.createElement("link");
-    link.rel = "preconnect";
-    link.href = "https://fonts.googleapis.com";
-    document.head.appendChild(link);
-
-    var link2 = document.createElement("link");
-    link2.rel = "preconnect";
-    link2.href = "https://fonts.gstatic.com";
-    link2.crossOrigin = "true";
-    document.head.appendChild(link2);
-
-    var link3 = document.createElement("link");
-    link3.rel = "stylesheet";
-    link3.href =
-      "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap";
-    document.head.appendChild(link3);
-  });
-</script>
-<div
-  id="main-welcome-container"
-  style="
-    background: url(./roboMain2.avif) center / cover no-repeat;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-    position: relative;
-
-    /* Extend the picture up behind the frosted navbar (see --header-space in header.css) */
-    margin-top: calc(-1 * var(--header-space));
-    padding-top: var(--header-space);
-    height: calc(450px + var(--header-space));
-  "
->
-  <form id="main-search-form" class="d-flex mx-auto" role="search">
-    <div class="dropdown d-flex justify-content-center"></div>
-    <button
-      type="button"
-      id="filter-button"
-      class="btn btn-light dropdown-toggle"
-      data-bs-toggle="dropdown"
-      aria-expanded="false"
-      data-bs-auto-close="outside"
-    >
-   
+<!-- Hero banner (after login): darkened photo, welcome, piano-letter title, actions -->
+<section id="main-welcome-container" class="main-hero">
+  <div class="main-hero-content">
+    <!-- Click the robot: it spins, the letters dance and it says hello -->
+    <button type="button" class="robo main-hero-robot" onclick="animateRobo();" aria-label="Say hello">
+      <img src="./roboto.png" alt="" />
     </button>
 
-    <input
-      id="search-text"
-      class="form-control"
-      type="search"
-      placeholder="Search for services"
-      aria-label="Search"
-      aria-describedby="search-addon"
-    />
+    <p id="main-welcome-message" class="main-hero-welcome">Welcome back, <%= username %></p>
 
-    <button id="search-button" class="btn btn-light" type="submit">
-      <span class="material-symbols-outlined">search</span>
-    </button>
-  </form>
+    <!-- Each letter plays a musical note when clicked (animation.js) -->
+    <h1 class="main-hero-title dance1" aria-label="Robo Rental">
+      <span id="span1" onclick="dow(1)">R</span><span id="span2" onclick="re(2)">O</span><span id="span3" onclick="mi(3)">B</span><span id="span4" onclick="fa(4)">O</span><span id="span5" class="main-hero-space">&nbsp;</span><span id="span6" onclick="sol()">R</span><span id="span7" onclick="la()">E</span><span id="span8" onclick="si()">N</span><span id="span9" onclick="dow(9)">T</span><span id="span10" onclick="re(10)">A</span><span id="span11" onclick="mi(11)">L</span>
+    </h1>
 
-  <h1 class="app-name dance1 alphabets">
-    <div style="display: inline;">
-      <span id="span1" onclick="dow(1)">R</span>
-      <span id="span2" onclick="re(2)">O</span>
-      <span id="span3" onclick="mi(3)">B</span>
-      <span id="span4" onclick="fa(4)">O</span>
-      <span id="span5">&nbsp;</span>
-      <span id="span6" onclick="sol()">R</span>
-      <span id="span7" onclick="la()">E</span>
-      <span id="span8" onclick="si()">N</span>
-      <span id="span9" onclick="dow(9)">T</span>
-      <span id="span10" onclick="re(10)">A</span>
-      <span id="span11" onclick="mi(11)">L</span>
+    <p class="main-hero-tagline">Robots for every task, near you.</p>
+
+    <div class="main-hero-actions">
+      <a href="#services" class="main-hero-btn main-hero-btn-primary">
+        <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>Browse services
+      </a>
+      <a href="/stations" class="main-hero-btn main-hero-btn-ghost">
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>Find a station
+      </a>
     </div>
-    <div onclick="animateRobo();" class="robo">
-      <img style="padding: 10px; width: 100%" src="./roboto.png" alt="" />
-    </div>
-  </h1>
-  <div style="display: flex; justify-content: center; padding: 0 100px;">
-    <h2 id="main-welcome-message" style="color: #CCDBDC; text-align: center; font-family: 'Alfa Slab One', serif; letter-spacing: 1.2px;">
-      &nbsp;Welcome <%= username %>!
-    </h2>
   </div>
-</div>
+</section>
 <script src="animation.js"></script>
 
 
-<div class="search-top"></div>
+
+<!-- How it works: 3 steps -->
+<!-- Playfair Display Italic: font for supporting text on this page (.supporting-text in main.css) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500&display=swap" />
+<section class="how-it-works" aria-labelledby="how-it-works-title">
+  <h2 id="how-it-works-title" class="how-it-works-title">Get Started in 3 Steps</h2>
+  <p class="how-it-works-subtitle supporting-text">Getting help from a robot takes less than a minute.</p>
+  <ol class="how-it-works-steps">
+    <li class="how-it-works-step">
+      <span class="step-number">1</span>
+      <span class="step-icon"><span class="material-symbols-outlined" aria-hidden="true">touch_app</span></span>
+      <h3 class="step-title">Select Your Desired Service</h3>
+      <p class="step-text supporting-text">Cleaning, cooking, tutoring, health care and more.</p>
+    </li>
+    <li class="how-it-works-step">
+      <span class="step-number">2</span>
+      <span class="step-icon"><span class="material-symbols-outlined" aria-hidden="true">location_on</span></span>
+      <h3 class="step-title">Pick the Nearest Location</h3>
+      <p class="step-text supporting-text">Choose a station on the map, or let us pick the closest one.</p>
+    </li>
+    <li class="how-it-works-step">
+      <span class="step-number">3</span>
+      <span class="step-icon"><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span></span>
+      <h3 class="step-title">Order Robots</h3>
+      <p class="step-text supporting-text">Check out and a robot is on its way to help you.</p>
+    </li>
+  </ol>
+</section>
 
 <!-- Services list of cards -->
+<div class="search-top" id="services"></div>
 <header style="text-align: center;
 margin-bottom: ;
 margin-top: 5rem;
-color: #003249;">
+color: #2b2f33;">
  <h1>Select Your Desired Service.</h1>
- <p>Select a station from the Map, or the have closest automatically picked for you.</p>
+ <p class="supporting-text">Select a station from the Map, or the have closest automatically picked for you.</p>
+  <form id="main-search-form" class="mx-auto" role="search">
+    <span class="material-symbols-outlined main-search-icon" aria-hidden="true">search</span>
+    <input
+      id="search-text"
+      type="search"
+      placeholder="Search for services"
+      aria-label="Search for services"
+      autocomplete="off"
+    />
+    <!-- Reset search: clears the text and shows all services again (handled in MainPageSearchingAlgorithm.js) -->
+    <button type="button" class="reset-search main-search-clear" aria-label="Reset search" title="Reset search">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+    <button id="search-button" class="main-search-button" type="submit">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <span class="main-search-button-label">Search</span>
+    </button>
+  </form>
  
 </header>
 <div id="main-service-list-container">
  
-  <div id="services-header-container">
-   <div class="reset-search">Reset search</div>
+  <div id="services-header-container"></div>
+  <!-- Arrows to scroll the one-line row of services -->
+  <div class="services-scroll-controls">
+    <button type="button" class="services-scroll-btn" data-scroll="-1" aria-label="Scroll services left">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+    </button>
+    <button type="button" class="services-scroll-btn" data-scroll="1" aria-label="Scroll services right">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
   </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const row = document.getElementById("main-service-list-container-2");
+      document.querySelectorAll(".services-scroll-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          // scroll by roughly the visible width of the row
+          row.scrollBy({ left: Number(btn.dataset.scroll) * row.clientWidth * 0.8, behavior: "smooth" });
+        });
+      });
+    });
+  </script>
   <div id="main-service-list-container-2" class="row mb-3 text-center service">
     <template id="ServiceCardTemplate">
       <div class="card cardi">
@@ -151,9 +156,9 @@ color: #003249;">
   <header style="text-align: center;
   margin-bottom: 3.6rem;
   margin-top: 5rem;
-  color: #003249;">
+  color: #2b2f33;">
    <h1>What our Customers are Saying</h1>
-   <p>Our customers love the quality of service we provide. Discover why they choose us.</p>
+   <p class="supporting-text">Our customers love the quality of service we provide. Discover why they choose us.</p>
    
   </header>
   <div style="max-width: 1340px; 
@@ -165,9 +170,9 @@ color: #003249;">
         </div>
         <div class="quote" style=" font-size: 20px;
         font-style: italic;
-        color: orangered;
+        color: #3a3f44;
         line-height: 1.3;">
-          <p class="quote__text">
+          <p class="quote__text supporting-text">
             "As someone who often juggles regular tasks, I have to say RoboRental has been a game-changer for me. This platform offers an impressive variety of robots that help with everything from household chores to office tasks and even specialized services.
 <br>
 One of the best things about RoboRental is its affordable pricing. It makes cutting-edge robotic technology accessible to everyone, not just big companies. This cost-effectiveness means that even small businesses and everyday users like myself can enjoy the boost in efficiency and productivity these robots bring."
@@ -194,7 +199,7 @@ One of the best things about RoboRental is its affordable pricing. It makes cutt
   <div class="grid grid--1x2">
     <div class="callout__content">
       <h2 class="callout__heading">Get Started As a Business Owner?</h2>
-      <p>This is a great opportunity to apply for a business owner role on our site. 
+      <p class="supporting-text">This is a great opportunity to apply for a business owner role on our site. 
         By joining us, you can provide robots for our stations and benefit from earning a steady income.
       </p>
     </div>

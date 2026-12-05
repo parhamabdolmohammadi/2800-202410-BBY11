@@ -86,7 +86,7 @@ async function initMap() {
     } else {
       icon.setAttribute(
         "style",
-        "background-color: rgba(0, 126, 167, 1); border-top: 8px solid #e14242;border: 2px solid white;  clip-path: polygon(50% 4%, 69% 10%, 82% 21%, 86% 35%, 84% 52%, 79% 66%, 71% 79%, 60% 92%, 52% 100%, 43% 91%, 31% 77%, 24% 64%, 18% 51%, 17% 37%, 22% 21%, 33% 10%); "
+        "background-color: rgba(92, 99, 106, 1); border-top: 8px solid #e14242;border: 2px solid white;  clip-path: polygon(50% 4%, 69% 10%, 82% 21%, 86% 35%, 84% 52%, 79% 66%, 71% 79%, 60% 92%, 52% 100%, 43% 91%, 31% 77%, 24% 64%, 18% 51%, 17% 37%, 22% 21%, 33% 10%); "
       );
     }
 
@@ -118,7 +118,7 @@ async function initMap() {
   }
 
   const pinUser = new PinElement({
-    background: "#CCDBDC",
+    background: "#d8dbde",
   });
 
   // The marker, positioned at Uluru

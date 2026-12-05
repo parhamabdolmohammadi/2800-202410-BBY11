@@ -11,7 +11,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background-color: rgba(0, 126, 167, 1);
+  background-color: rgba(92, 99, 106, 1);
   border-radius: 5px;
 }
 
@@ -25,8 +25,8 @@
 }
 
 .card-style {
-  background-color: #ccdbdc;
-  border: 1px solid rgba(0, 50, 73, 0.5);
+  background-color: #d8dbde;
+  border: 1px solid rgba(43, 47, 51, 0.5);
   border-radius: 10px;
   padding: 10px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
@@ -96,7 +96,7 @@
 
 @keyframes fadeRedToWhite {
   from {
-    background-color: #003249;
+    background-color: #2b2f33;
   }
   to {
     background-color: white;

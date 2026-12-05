@@ -28,7 +28,7 @@
 .form-control:focus {
   color: #495057;
   background-color: #fff;
-  border-color: #039be5;
+  border-color: #868c92;
   outline: 0;
   box-shadow: none;
 }
@@ -75,7 +75,7 @@
 }
 
 .free-button {
-  background: #1565c0;
+  background: #4f555b;
   height: 52px;
   font-size: 15px;
   border-radius: 8px;

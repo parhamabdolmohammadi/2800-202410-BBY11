@@ -16,3 +16,73 @@ html {
 #all-pages-content-container {
   flex: 1;
 }
+
+/* ==========================================================
+   Metallic gray theme
+   Palette (dark -> light):
+     graphite #1e2124 / #2b2f33   gunmetal #3a3f44 / #4a5056
+     steel    #5c636a / #7f868d   silver   #b9bec4 / #c3c8cd
+     platinum #d8dbde / #e5e7e9   chrome   #f1f2f3
+   ========================================================== */
+:root {
+    --metal-graphite: #2b2f33;
+    --metal-gunmetal: #3a3f44;
+    --metal-steel: #5c636a;
+    --metal-silver: #c3c8cd;
+    --metal-platinum: #e5e7e9;
+
+    /* Brushed-metal sheens */
+    --metal-sheen-dark: linear-gradient(180deg, #5a6066 0%, #3a3f44 48%, #2b2f33 52%, #44494f 100%);
+    --metal-sheen-light: linear-gradient(180deg, #ffffff 0%, #e5e7e9 48%, #d3d6da 52%, #eceef0 100%);
+
+    /* Bootstrap's blue -> steel gray */
+    --bs-primary: #5c636a;
+    --bs-primary-rgb: 92, 99, 106;
+    --bs-link-color: #3a3f44;
+    --bs-link-color-rgb: 58, 63, 68;
+    --bs-link-hover-color: #1e2124;
+    --bs-link-hover-color-rgb: 30, 33, 36;
+    --bs-focus-ring-color: rgba(92, 99, 106, 0.35);
+}
+
+body {
+    background-color: #f4f5f6;
+}
+
+/* Primary buttons: dark brushed metal */
+.btn-primary {
+    --bs-btn-bg: #3a3f44;
+    --bs-btn-border-color: #2b2f33;
+    --bs-btn-hover-bg: #2b2f33;
+    --bs-btn-hover-border-color: #1e2124;
+    --bs-btn-active-bg: #1e2124;
+    --bs-btn-active-border-color: #1e2124;
+    --bs-btn-disabled-bg: #7f868d;
+    --bs-btn-disabled-border-color: #7f868d;
+    background-image: var(--metal-sheen-dark);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #3a3f44;
+    --bs-btn-border-color: #5c636a;
+    --bs-btn-hover-bg: #3a3f44;
+    --bs-btn-hover-border-color: #2b2f33;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #2b2f33;
+    --bs-btn-active-border-color: #2b2f33;
+}
+
+/* Light buttons: polished chrome */
+.btn-light {
+    background-image: var(--metal-sheen-light);
+    border-color: #c3c8cd;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #7f868d;
+    box-shadow: 0 0 0 0.25rem rgba(92, 99, 106, 0.25);
+}

@@ -171,7 +171,7 @@
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
-  background: #80ced7;
+  background: #c3c8cd;
   justify-self: center;
   color: #fff;
 }
@@ -200,7 +200,7 @@ q .card-subtitle {
 }
 
 .callout--primary {
-  background: #003249;
+  background: #2b2f33;
   color: #fff;
 }
 
@@ -264,7 +264,7 @@ q .card-subtitle {
   font-weight: 400;
   font-style: normal;
   /* color: yellow; */
-  color: rgb(199, 150, 65);
+  color: rgb(150, 154, 158);
 }
 
 .dance {
@@ -304,7 +304,7 @@ q .card-subtitle {
 
 /* Easter egg in main page  */
 .card:hover {
-  box-shadow: #003249;
+  box-shadow: #2b2f33;
 }
 
 .button-arrow {
@@ -312,7 +312,7 @@ q .card-subtitle {
   background: none;
 
   text-decoration: none;
-  color: #80ced7;
+  color: #c3c8cd;
   text-transform: uppercase;
   font-size: 15px;
   font-weight: bold;
@@ -390,7 +390,7 @@ q .card-subtitle {
   }
 
   100% {
-    transform: translateY(1em);
+    transform: rotate(360deg); /* finish the full turn (was translateY, which made it drop) */
   }
 }
 
@@ -417,12 +417,12 @@ q .card-subtitle {
 }
 
 .description:hover {
-  color: #80ced7;
+  color: #c3c8cd;
   cursor: pointer;
 }
 
 .description2:hover {
-  color: #80ced7;
+  color: #c3c8cd;
   cursor: pointer;
 }
 
@@ -431,11 +431,11 @@ q .card-subtitle {
 }
 
 .description:hover {
-  color: #80ced7;
+  color: #c3c8cd;
 }
 
 .description2:hover {
-  color: #80ced7;
+  color: #c3c8cd;
 }
 
 .dance1:hover span:nth-child(2n) {
@@ -525,7 +525,7 @@ q .card-subtitle {
   display: inline-block;
   padding: 10px 20px;
   color: rgb(255, 255, 255);
-  background-color: #00bac4;
+  background-color: #7f868d;
   border: none;
   border-radius: 5px;
   cursor: pointer;
@@ -536,12 +536,12 @@ q .card-subtitle {
 }
 
 .reset-search:hover {
-  background-color: #0056b3; /* Darker shade of primary color */
+  background-color: #4a5056; /* Darker shade of primary color */
   transform: scale(1.05);
 }
 
 .reset-search:active {
-  background-color: #003f7f; /* Even darker shade for active state */
+  background-color: #3a3f44; /* Even darker shade for active state */
 }
 
 @media (max-width: 800px) {
@@ -618,4 +618,484 @@ header.fixed {
   right: 0;
   z-index: 1000; /* Ensures it stays above other content */
   background: #444; /* Optional: Change background color when fixed */
+}
+
+/* ---------- "Services We Provide": 3-step how-it-works section ---------- */
+.how-it-works {
+  max-width: 1100px;
+  margin: 4rem auto 0;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.how-it-works-title {
+  color: #2b2f33;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.how-it-works-subtitle {
+  color: #6b7075;
+  font-size: 1.3rem;
+  margin-bottom: 2.5rem;
+}
+
+.how-it-works-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  counter-reset: none;
+}
+
+.how-it-works-step {
+  position: relative;
+  padding: 0.5rem 1rem;
+}
+
+/* Small numbered badge on the icon's top-right edge */
+.step-number {
+  position: absolute;
+  top: 0.25rem;
+  left: calc(50% + 20px);
+  z-index: 1;
+  border: 2px solid #f4f5f6;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--metal-sheen-dark, #3a3f44);
+}
+
+/* Round brushed-metal icon */
+.step-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(43, 47, 51, 0.25);
+}
+
+.step-icon .material-symbols-outlined {
+  font-size: 38px;
+}
+
+.step-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #2b2f33;
+  margin-bottom: 0.5rem;
+}
+
+.step-text {
+  font-size: 0.95rem;
+  color: #5f6469;
+  margin: 0;
+}
+
+/* Tablets and phones: stack the steps */
+@media (max-width: 767.98px) {
+  .how-it-works {
+    margin-top: 2.5rem;
+  }
+
+  .how-it-works-steps {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
+
+/* ---------- Main page search bar (under "Select Your Desired Service.") ---------- */
+#main-search-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 90%;
+  max-width: 600px;
+  min-width: 0;
+  height: 56px;
+  margin-top: 1.75rem;
+  margin-bottom: 0;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #d8dbde;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 18px rgba(43, 47, 51, 0.08);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#main-search-form:focus-within {
+  border-color: #7f868d;
+  box-shadow: 0 0 0 4px rgba(92, 99, 106, 0.18), 0 6px 18px rgba(43, 47, 51, 0.1);
+}
+
+.main-search-icon {
+  color: #80858a;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+#main-search-form #search-text {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: #2b2f33;
+  font-size: 1.05rem;
+}
+
+#main-search-form #search-text::placeholder {
+  color: #80858a;
+}
+
+/* Hide the browser's own clear "x" so only ours shows */
+#main-search-form #search-text::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Reset (x) button inside the bar: only visible when there is text */
+#main-search-form .reset-search {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b7075;
+  transform: none;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+#main-search-form .reset-search:hover {
+  background-color: #eeeff1;
+  color: #2b2f33;
+  transform: none;
+}
+
+#main-search-form .reset-search .material-symbols-outlined {
+  font-size: 20px;
+}
+
+#main-search-form #search-text:placeholder-shown + .reset-search {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Dark brushed-metal Search button */
+.main-search-button {
+  height: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(43, 47, 51, 0.25);
+  transition: filter 0.2s ease, transform 0.1s ease;
+}
+
+.main-search-button .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.main-search-button:hover {
+  filter: brightness(1.15);
+}
+
+.main-search-button:active {
+  transform: scale(0.96);
+}
+
+.main-search-button:focus-visible,
+#main-search-form .reset-search:focus-visible {
+  outline: 2px solid #5c636a;
+  outline-offset: 2px;
+}
+
+/* Phones: icon-only Search button to save space */
+@media (max-width: 480px) {
+  .main-search-button-label {
+    display: none;
+  }
+
+  .main-search-button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+
+/* Supporting text on the Home page (subtitles, step descriptions, quote, callout):
+   classic serif italic. Change the font here to change it everywhere on the page. */
+.supporting-text {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* ---------- Services: two rows, scrolling sideways ----------
+   Cards keep their original size (.cardi rules above); only the layout changes. */
+#main-service-list-container-2.service {
+  --bs-gutter-x: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-template-columns: none;
+  grid-auto-columns: max-content;
+  flex-direction: unset;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #b9bec4 transparent;
+  padding-bottom: 12px;
+}
+
+#main-service-list-container-2 > .card {
+  scroll-snap-align: start;
+}
+
+/* Slim metal scrollbar (Chrome/Edge/Safari) */
+#main-service-list-container-2::-webkit-scrollbar {
+  height: 8px;
+}
+
+#main-service-list-container-2::-webkit-scrollbar-thumb {
+  background: #b9bec4;
+  border-radius: 999px;
+}
+
+#main-service-list-container-2::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Arrow buttons above the row, right-aligned */
+.services-scroll-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 2em 4px;
+}
+
+.services-scroll-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d8dbde;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2b2f33;
+  background: var(--metal-sheen-light, #eceef0);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(43, 47, 51, 0.15);
+  transition: filter 0.2s ease, transform 0.1s ease;
+}
+
+.services-scroll-btn:hover {
+  filter: brightness(0.95);
+}
+
+.services-scroll-btn:active {
+  transform: scale(0.92);
+}
+
+@media only screen and (max-width: 690px) {
+  .services-scroll-controls {
+    margin: 0 1em 4px;
+  }
+}
+
+/* ---------- Home hero banner (cinematic dark) ---------- */
+.main-hero {
+  position: relative;
+  /* Extend up behind the frosted navbar (see --header-space in header.css) */
+  margin-top: calc(-1 * var(--header-space));
+  padding: calc(var(--header-space) + 2rem) 1.5rem 4rem;
+  min-height: calc(480px + var(--header-space));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  /* Photo darkened with graphite, fading into the page at the bottom */
+  background:
+    linear-gradient(to bottom,
+      rgba(30, 33, 36, 0.55) 0%,
+      rgba(30, 33, 36, 0.65) 66%,
+      rgba(30, 33, 36, 0.82) 87%,
+      #f4f5f6 100%),
+    url(/roboMain2.avif) center / cover no-repeat;
+}
+
+.main-hero-content {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Robot button (keeps the .robo spin animation) */
+.robo.main-hero-robot {
+  width: 64px;
+  height: 64px;
+  padding: 10px;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.robo.main-hero-robot:hover {
+  transform: scale(1.06);
+}
+
+.robo.main-hero-robot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0) invert(1); /* make the robot image white */
+}
+
+.main-hero-welcome {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.35rem;
+  color: #d8dbde;
+  margin: 0 0 0.5rem;
+}
+
+.main-hero-title {
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  letter-spacing: 0.12em;
+  line-height: 1.05;
+  margin: 0 0 1rem;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+/* Letters are clickable notes */
+.main-hero-title span {
+  cursor: pointer;
+}
+
+.main-hero-title .main-hero-space {
+  cursor: default;
+}
+
+.main-hero-tagline {
+  font-size: 1.15rem;
+  color: #c3c8cd;
+  margin: 0 0 2rem;
+}
+
+.main-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.main-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: filter 0.2s ease, transform 0.1s ease, background-color 0.2s ease;
+}
+
+.main-hero-btn .material-symbols-outlined {
+  font-size: 20px;
+}
+
+/* Bright chrome primary button on the dark photo */
+.main-hero-btn-primary {
+  color: #1e2124;
+  background: var(--metal-sheen-light, #eceef0);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.main-hero-btn-primary:hover {
+  color: #1e2124;
+  filter: brightness(0.95);
+}
+
+/* Outline button */
+.main-hero-btn-ghost {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.main-hero-btn-ghost:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.main-hero-btn:active {
+  transform: scale(0.96);
+}
+
+.main-hero-btn:focus-visible,
+.robo.main-hero-robot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Smooth scroll for "Browse services" */
+html {
+  scroll-behavior: smooth;
+}
+
+#services {
+  scroll-margin-top: calc(var(--header-space) + 24px);
+}
+
+@media (max-width: 480px) {
+  .main-hero {
+    min-height: calc(420px + var(--header-space));
+  }
+
+  .main-hero-title {
+    letter-spacing: 0.06em;
+  }
 }

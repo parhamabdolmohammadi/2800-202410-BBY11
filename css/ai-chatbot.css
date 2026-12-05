@@ -3,9 +3,9 @@
 }
 
 #aichatbot-widget-button {
-    /* background: linear-gradient(to right, #003249,
-    #003249 25%, #007EA7 35%); */
-    background: radial-gradient(circle at -75%, #00779e, #006b8f 50%, #1e98a3 75%);
+    /* background: linear-gradient(to right, #2b2f33,
+    #2b2f33 25%, #5c636a 35%); */
+    background: radial-gradient(circle at -75%, #61676d, #565c62 50%, #7a8188 75%);
     border-radius: 30px;
 }
 

@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", function () {
             closeIcon.classList.add("kBOnTJ");
             closeIcon.innerHTML = `
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
-                <path fill="#A3A8C4" d="M8 9.586L2.707 4.293a1 1 0 10-1.414 1.414l6 6a1 1 0 001.414 0l6-6a1 1 0 00-1.414-1.414L8 9.586z"></path>
+                <path fill="#a8acb0" d="M8 9.586L2.707 4.293a1 1 0 10-1.414 1.414l6 6a1 1 0 001.414 0l6-6a1 1 0 00-1.414-1.414L8 9.586z"></path>
             </svg>
             `;
             aiBtnOpenDiv.appendChild(closeIcon);

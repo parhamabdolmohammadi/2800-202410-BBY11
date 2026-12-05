@@ -7,21 +7,21 @@
 .top-container h1 {
     margin-top: 2em;
     margin-left: 2em;
-    color: #003249;
+    color: #2b2f33;
 }
 
 .order-types {
     margin-top: 1em;
-    color: #003249;
+    color: #2b2f33;
     display: flex;
     justify-content: space-around;
     font-size: 1.7em;
 }
 
 .history-content {
-    background-color: #CCDBDC;
+    background-color: #d8dbde;
     opacity: 0.6;
-    border: 1px solid #CCDBDC;
+    border: 1px solid #d8dbde;
     min-height: 100vh;
     opacity: 1;
 }
@@ -70,7 +70,7 @@
 .highlighted {
     display: inline-block;
     position: relative;
-    color: #0087ca;
+    color: #757b81;
     transform: scale(1.2);
     transition: transform 0.25s ease-out;
 
@@ -88,7 +88,7 @@
     height: 2px;
     bottom: 0;
     left: 0;
-    background-color: #007EA7;
+    background-color: #5c636a;
     transform-origin: center;
 }
 
@@ -102,7 +102,7 @@
 .serviceName {
     display: inline-block;
     font-size: 1.5em;
-    color: #80CED7;
+    color: #c3c8cd;
     line-height: 1em;
 
 }
@@ -110,7 +110,7 @@
 .arrow {
     display: inline-block;
     float: right;
-    color: #80CED7;
+    color: #c3c8cd;
     cursor: pointer;
     font-size: 1.5em;
     border-radius: 50%;
@@ -120,7 +120,7 @@
 }
 
 .arrow:hover {
-    background-color: #80CED7;
+    background-color: #c3c8cd;
     color: #fff;
 }
 
@@ -152,7 +152,7 @@
 }
 
 .nothing {
-    color: #007EA7;
+    color: #5c636a;
     font-size: 3em;
     margin: auto;
     margin-top: 2em;
