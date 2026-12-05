@@ -38,7 +38,10 @@
     </article>
   <% } else { %>
     <!-- Field names are read by the /bussinessOwnerSubmission route: keep them. -->
-    <form class="checkout-form" action="/bussinessOwnerSubmission" method="POST">
+    <%# values/error come back from /bussinessOwnerSubmission when a field is wrong (rules in index.js: ownerSchema) %>
+    <% const v = locals.values || {}; %>
+    <form class="checkout-form" id="owner-form" action="/bussinessOwnerSubmission" method="POST"
+      data-min-age="<%= locals.minAge || 18 %>">
 
       <!-- 1. About you -->
       <article class="card-style station-card station-detail-card" data-reveal>
@@ -55,13 +58,15 @@
             <label class="checkout-field">
               <span class="checkout-field-label">First name</span>
               <span class="checkout-input">
-                <input type="text" id="first_name" name="first_name" maxlength="50" autocomplete="given-name" required>
+                <input type="text" id="first_name" name="first_name" maxlength="50" autocomplete="given-name" required
+                  pattern="[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ '.\-]*" title="Letters only (spaces, ' . - allowed)" value="<%= v.first_name || '' %>">
               </span>
             </label>
             <label class="checkout-field">
               <span class="checkout-field-label">Last name</span>
               <span class="checkout-input">
-                <input type="text" id="last_name" name="last_name" maxlength="50" autocomplete="family-name" required>
+                <input type="text" id="last_name" name="last_name" maxlength="50" autocomplete="family-name" required
+                  pattern="[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ '.\-]*" title="Letters only (spaces, ' . - allowed)" value="<%= v.last_name || '' %>">
               </span>
             </label>
           </div>
@@ -70,7 +75,7 @@
             <span class="checkout-field-label">Email</span>
             <span class="checkout-input">
               <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-              <input type="email" id="email" name="email" maxlength="60" value="<%= email %>" autocomplete="email" required>
+              <input type="email" id="email" name="email" maxlength="60" value="<%= v.email || email %>" autocomplete="email" required>
             </span>
           </label>
 
@@ -79,14 +84,16 @@
               <span class="checkout-field-label">Phone number</span>
               <span class="checkout-input">
                 <span class="material-symbols-outlined" aria-hidden="true">call</span>
-                <input type="tel" id="Phone" name="Phone" pattern="[0-9]{0,10}" maxlength="10" inputmode="numeric"
-                  placeholder="6045550101" title="Up to 10 digits, numbers only" autocomplete="tel-national" required>
+                <input type="tel" id="Phone" name="Phone" pattern="[0-9]{10}" minlength="10" maxlength="10" inputmode="numeric"
+                  placeholder="6045550101" title="10 digits, numbers only" autocomplete="tel-national" required value="<%= v.Phone || '' %>">
               </span>
             </label>
             <label class="checkout-field">
               <span class="checkout-field-label">Birth date</span>
               <span class="checkout-input">
-                <input type="date" id="date" name="date" autocomplete="bday" required>
+                <%# Only ages 18 to 120 can be picked %>
+                <input type="date" id="date" name="date" autocomplete="bday" required
+                  min="<%= locals.birthMin %>" max="<%= locals.birthMax %>" value="<%= v.date || '' %>">
               </span>
             </label>
           </div>
@@ -95,7 +102,7 @@
             <span class="checkout-field-label">Home address</span>
             <span class="checkout-input">
               <span class="material-symbols-outlined" aria-hidden="true">home_pin</span>
-              <input type="text" id="Address" name="Address" maxlength="100" autocomplete="street-address" required>
+              <input type="text" id="Address" name="Address" minlength="5" maxlength="100" autocomplete="street-address" required value="<%= v.Address || '' %>">
             </span>
           </label>
 
@@ -103,11 +110,11 @@
             <legend class="checkout-field-label">Gender</legend>
             <div class="owner-choice-group">
               <label class="owner-choice">
-                <input type="radio" id="Male" name="Gender" value="Male" required>
+                <input type="radio" id="Male" name="Gender" value="Male" required <%= v.Gender === 'Male' ? 'checked' : '' %>>
                 <span>Male</span>
               </label>
               <label class="owner-choice">
-                <input type="radio" id="Female" name="Gender" value="Female">
+                <input type="radio" id="Female" name="Gender" value="Female" <%= v.Gender === 'Female' ? 'checked' : '' %>>
                 <span>Female</span>
               </label>
             </div>
@@ -130,7 +137,7 @@
             <span class="checkout-field-label">Business name</span>
             <span class="checkout-input">
               <span class="material-symbols-outlined" aria-hidden="true">badge</span>
-              <input type="text" id="Business_Name" name="Business_Name" maxlength="40" autocomplete="organization" required>
+              <input type="text" id="Business_Name" name="Business_Name" minlength="2" maxlength="40" autocomplete="organization" required value="<%= v.Business_Name || '' %>">
             </span>
           </label>
 
@@ -138,15 +145,15 @@
             <span class="checkout-field-label">Business address</span>
             <span class="checkout-input">
               <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-              <input type="text" id="Business_Address" name="Business_Address" maxlength="100" required>
+              <input type="text" id="Business_Address" name="Business_Address" minlength="5" maxlength="100" required value="<%= v.Business_Address || '' %>">
             </span>
           </label>
 
           <label class="checkout-field">
             <span class="checkout-field-label">About your business</span>
             <span class="checkout-input owner-textarea">
-              <textarea id="textArea" name="textArea" rows="4" maxlength="1000"
-                placeholder="Tell us about your business and the robot services you'll provide." required></textarea>
+              <textarea id="textArea" name="textArea" rows="4" minlength="20" maxlength="1000"
+                placeholder="Tell us about your business and the robot services you'll provide (at least 20 characters)." required><%= v.textArea || '' %></textarea>
             </span>
           </label>
         </div>
@@ -163,5 +170,11 @@
   <% } %>
 </main>
 
+<script src="/businessOwnerForm.js"></script>
+<% if (locals.error) { %>
+<script>
+  Popup.alert({ icon: 'error', title: 'Please check the form', text: <%- JSON.stringify(String(locals.error)) %> });
+</script>
+<% } %>
 <script src="/reveal.js"></script>
 <%- include("templates/footer") %>

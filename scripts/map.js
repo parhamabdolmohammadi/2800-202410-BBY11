@@ -21,11 +21,14 @@ console.log("closetId " + closestID);
 getLocation();
 
 function getLocation() {
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(showPosition);
-  } else {
-    console.log("Browser doesn't support geolocation.");
-  }
+  // Shared with stations.js: one location popup for the page (location.js)
+  RoboLocation.getPosition().then(function (position) {
+    if (position) {
+      showPosition(position);
+    } else {
+      initMap(); // map without the "You" pin or the closest station
+    }
+  });
 }
 
 async function showPosition(position) {
@@ -168,6 +171,8 @@ async function initMap() {
       });
     }
   }
+
+  if (!User_Position) return; // location is off
 
   const pinUser = new PinElement({
     background: "#d8dbde",

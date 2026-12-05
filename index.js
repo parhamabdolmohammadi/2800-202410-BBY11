@@ -20,6 +20,10 @@ var key = CryptoJS.enc.Utf8.parse('b75524255a7f54d2726a951bb39204df');
 var iv = CryptoJS.enc.Utf8.parse('1583288699248111');
 var iv = CryptoJS.enc.Utf8.parse('1583288699248111');
 const nodemailer = require('nodemailer');
+// Gmail account that sends all emails (password reset, mailing list): set in .env
+// EMAIL_USER = the Gmail address, EMAIL_PASSWORD = its 16-character app password
+const EMAIL_USER = process.env.EMAIL_USER;
+const EMAIL_FROM = `"RoboRental" <${EMAIL_USER}>`;
 //Edit-profile
 const bodyParser = require('body-parser');
 const { MongoClient, ObjectId } = require('mongodb');
@@ -805,12 +809,12 @@ app.post('/sendEmail', async (req, res) => {
         const transporter = nodemailer.createTransport({
             service: 'Gmail',
             auth: {
-                user: 'roborental.bcit@gmail.com',
+                user: EMAIL_USER,
                 pass: process.env.EMAIL_PASSWORD
             }
         });
         await transporter.sendMail({
-            from: 'roborental.bcit@gmail.com',
+            from: EMAIL_FROM,
             to: email,
             subject: 'Password Reset Request',
             text: 'This is your one time login code to reset your password: ' + resetCode + '\n\nIt expires in 15 minutes.\n\nPrivacy Policy: https://two800-202410-bby11-1-dogh.onrender.com/privacy',
@@ -973,7 +977,9 @@ app.get('/businessCheckout', sessionValidation, async (req, res) => {
 //business owners add robots to a station (max 20 per station); creates the business order
 const MAX_ROBOTS_PER_STATION = 20;
 app.post('/addRobot', sessionValidation, async (req, res) => {
-    if (!['businessOwner', 'admin'].includes(req.session.user_type)) {
+    // Role read from the database (not the login session), so a role change applies right away
+    const currentUser = await userCollection.findOne({ _id: new ObjectId(req.session._id) }, { projection: { user_type: 1 } });
+    if (!currentUser || !['businessOwner', 'admin'].includes(currentUser.user_type)) {
         return renderError(res, 403, 'Business owners only', 'Only business owners can add robots to a station.');
     }
     const stationId = String(req.body.station || '');
@@ -1023,6 +1029,82 @@ app.get('/station', (req, res) => {
 });
 
 
+
+/* ----- Business owner application: validation (same limits as bussinessOwnerForm.ejs) ----- */
+const OWNER_MIN_AGE = 18;
+const OWNER_MAX_AGE = 120;
+const NAME_PATTERN = /^\p{L}[\p{L} '.-]*$/u; // letters, spaces, ' . -
+
+/** yyyy-mm-dd of today minus some years (local date) */
+function yearsAgo(years) {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - years);
+    const pad = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+/** Full years between a yyyy-mm-dd birth date and today, or null if it isn't a real date */
+function ageFrom(dateText) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateText || ''));
+    if (!m) return null;
+    const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+    const birth = new Date(Date.UTC(year, month - 1, day));
+    if (birth.getUTCFullYear() !== year || birth.getUTCMonth() !== month - 1 || birth.getUTCDate() !== day) return null; // e.g. 2000-02-31
+    const now = new Date();
+    let age = now.getFullYear() - year;
+    if (now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day)) age--;
+    return age;
+}
+
+const ownerSchema = Joi.object({
+    first_name: Joi.string().trim().min(1).max(50).pattern(NAME_PATTERN).required()
+        .messages({ '*': 'Please enter your first name (letters only).' }),
+    last_name: Joi.string().trim().min(1).max(50).pattern(NAME_PATTERN).required()
+        .messages({ '*': 'Please enter your last name (letters only).' }),
+    email: Joi.string().trim().email().max(60).required()
+        .messages({ '*': 'Please enter a valid email address.' }),
+    Phone: Joi.string().trim().pattern(/^\d{10}$/).required()
+        .messages({ '*': 'Please enter a 10-digit phone number (numbers only).' }),
+    date: Joi.string().required().custom((value, helpers) => {
+        const age = ageFrom(value);
+        if (age === null) return helpers.message('Please enter a valid birth date.');
+        if (age < 0) return helpers.message('Your birth date cannot be in the future.');
+        if (age < OWNER_MIN_AGE) return helpers.message(`You must be at least ${OWNER_MIN_AGE} years old to become a business owner.`);
+        if (age > OWNER_MAX_AGE) return helpers.message('Please check your birth date.');
+        return value;
+    }).messages({ 'any.required': 'Please enter your birth date.', 'string.empty': 'Please enter your birth date.' }),
+    Address: Joi.string().trim().min(5).max(100).required()
+        .messages({ '*': 'Please enter your home address (5 to 100 characters).' }),
+    Gender: Joi.string().valid('Male', 'Female').required()
+        .messages({ '*': 'Please choose a gender.' }),
+    Business_Name: Joi.string().trim().min(2).max(40).required()
+        .messages({ '*': 'Please enter your business name (2 to 40 characters).' }),
+    Business_Address: Joi.string().trim().min(5).max(100).required()
+        .messages({ '*': 'Please enter your business address (5 to 100 characters).' }),
+    textArea: Joi.string().trim().min(20).max(1000).required()
+        .messages({ '*': 'Please tell us about your business (20 to 1000 characters).' }),
+}).options({ stripUnknown: true });
+
+/** The form page; values/error refill it after a failed submit */
+function renderOwnerForm(req, res, currentUser, extra) {
+    res.render("bussinessOwnerForm", Object.assign({
+        email: '',
+        request: Boolean(currentUser.businessOwnerRequestInProgress),
+        user_type: currentUser.user_type,
+        username: req.session.username,
+        values: {},
+        error: null,
+        birthMin: yearsAgo(OWNER_MAX_AGE),
+        birthMax: yearsAgo(OWNER_MIN_AGE),
+        minAge: OWNER_MIN_AGE,
+    }, extra, { email: (extra && extra.values && extra.values.email) || '' }));
+}
+
+/** Makes text safe to put inside an HTML email */
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
 //bussiness owner submission form to become a business owner only user is authorized
 app.get('/bussinessOwnerForm', sessionValidation, async (req, res) => {
     const currentUser = await userCollection.findOne(
@@ -1038,13 +1120,7 @@ app.get('/bussinessOwnerForm', sessionValidation, async (req, res) => {
     );
 
     let unencryptedEmail = CryptoJS.AES.decrypt(currentUser.email, key, { iv: iv }).toString(CryptoJS.enc.Utf8);
-
-    if (!currentUser.businessOwnerRequestInProgress) {
-        res.render("bussinessOwnerForm", { email: unencryptedEmail, request: false, user_type: currentUser.user_type, username: req.session.username, });
-    } else {
-        res.render("bussinessOwnerForm", { email: unencryptedEmail, request: true, user_type: currentUser.user_type, username: req.session.username });
-    }
-
+    renderOwnerForm(req, res, currentUser, { values: { email: unencryptedEmail } });
 })
 
 
@@ -1052,29 +1128,42 @@ app.get('/bussinessOwnerForm', sessionValidation, async (req, res) => {
 //submit business owners data after submission sends them a confirmation email and redirect them to saved.js
 //their request will be stored in a card in admin page
 app.post('/bussinessOwnerSubmission', sessionValidation, async (req, res) => {
-    let name = req.body.first_name;
-    let lastname = req.body.last_name;
-    let email = req.body.email;
-    let address = req.body.Address;
-    let phonenumber = req.body.Phone;
-    let businessName = req.body.Business_Name;
-    let businessAddress = req.body.Business_Address;
-    let description = req.body.textArea;
-    let dateOfBirth = req.body.date; // assuming 'date' is the field name for birth date
-    let gender = req.body.Gender; // assuming 'Gender' is the field name for gender
+    // Only normal users without a pending request can apply (checked in the database)
+    const applicant = await userCollection.findOne({ _id: new ObjectId(req.session._id) },
+        { projection: { user_type: 1, businessOwnerRequestInProgress: 1 } });
+    if (!applicant || applicant.user_type !== 'user' || applicant.businessOwnerRequestInProgress) {
+        return res.redirect('/bussinessOwnerForm');
+    }
+
+    // Check every field; on a problem show the form again with what they typed and the message
+    const { error, value: form } = ownerSchema.validate(req.body, { abortEarly: true });
+    if (error) {
+        return renderOwnerForm(req, res, applicant, { values: req.body, error: error.details[0].message });
+    }
+
+    let name = form.first_name;
+    let lastname = form.last_name;
+    let email = form.email;
+    let address = form.Address;
+    let phonenumber = form.Phone;
+    let businessName = form.Business_Name;
+    let businessAddress = form.Business_Address;
+    let description = form.textArea;
+    let dateOfBirth = form.date;
+    let gender = form.Gender;
 
     // Create a transporter object using SMTP transport
     const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {
-            user: 'roborental.bcit@gmail.com', // Your email address
+            user: EMAIL_USER, // Your email address
             pass: process.env.EMAIL_PASSWORD // Your app-specific password
         }
     });
 
     // Example usage
     const htmlContent = `
-    <h1>Hello ${name} ${lastname},</h1>
+    <h1>Hello ${escapeHtml(name)} ${escapeHtml(lastname)},</h1>
     <p>Thank you for your request we will process your request and reach out to you soon.</p>
     <p><strong>Best regards,</strong></p>
     <p>Robo Rental App</p>\n\nPrivacy Policy: https://two800-202410-bby11-1-dogh.onrender.com/privacy
@@ -1084,7 +1173,7 @@ app.post('/bussinessOwnerSubmission', sessionValidation, async (req, res) => {
     async function sendEmail(email, htmlContent) {
         try {
             let info = await transporter.sendMail({
-                from: 'roborental.bcit@gmail.com', // Sender address
+                from: EMAIL_FROM, // Sender address
                 to: email, // List of receivers
                 subject: "Request In Progress", // Subject line
                 html: htmlContent // HTML body content
@@ -1098,7 +1187,7 @@ app.post('/bussinessOwnerSubmission', sessionValidation, async (req, res) => {
 
     await sendEmail(email, htmlContent);
 
-    await userCollection.updateOne({ username: req.session.username }, { $set: { businessOwnerRequestInProgress: true, applied_email: email, name, lastname, phonenumber, address, businessName, businessAddress, description, dateOfBirth, gender } });
+    await userCollection.updateOne({ _id: new ObjectId(req.session._id) }, { $set: { businessOwnerRequestInProgress: true, applied_email: email, name, lastname, phonenumber, address, businessName, businessAddress, description, dateOfBirth, gender } });
     res.render('bussinessOwnerSignupConfirmation', { username: req.session.username });
 });
 
@@ -1140,7 +1229,7 @@ app.post('/submitEmailBL', async (req, res) => {
         let transporter = nodemailer.createTransport({
             service: 'Gmail',
             auth: {
-                user: 'roborental.team@gmail.com',
+                user: EMAIL_USER,
                 pass: process.env.EMAIL_PASSWORD
             }
         });
@@ -1149,7 +1238,7 @@ app.post('/submitEmailBL', async (req, res) => {
             return;
         }
         let mailOptions = {
-            from: 'roborental.team@gmail.com',
+            from: EMAIL_FROM,
             to: email,
             subject: 'Robo Rental Launch',
             text: `Exciting news! Robo Rental, the app that makes it easy to rent robots for various services, is launching soon.
@@ -1183,7 +1272,7 @@ async function sendAllEmails() {
         let transporter = nodemailer.createTransport({
             service: 'Gmail',
             auth: {
-                user: 'roborental.team@gmail.com',
+                user: EMAIL_USER,
                 pass: process.env.EMAIL_PASSWORD
             }
         });
@@ -1194,7 +1283,7 @@ async function sendAllEmails() {
 
             // Email options
             let mailOptions = {
-                from: 'roborental.team@gmail.com',
+                from: EMAIL_FROM,
                 to: email,
                 subject: 'Robo Rental Launched',
                 text: `We are thrilled to announce that Robo Rental, the app that makes it easy to rent robots for various services, has officially launched!\nhttps://two800-202410-bby11-1-dogh.onrender.com\n

@@ -615,3 +615,79 @@ body {
   width: 46px;
   height: 46px;
 }
+
+/* ==========================================================
+   Location popup (scripts/location.js): map-pin badge with a
+   radar pulse, what location is used for, and a privacy note.
+   ========================================================== */
+.rr-popup.is-location .rr-popup-icon {
+  position: relative;
+  background: var(--metal-sheen-dark, #3a3f44);
+  color: #fff;
+}
+
+.rr-popup.is-location .rr-popup-icon::before,
+.rr-popup.is-location .rr-popup-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgba(58, 63, 68, 0.45);
+  animation: rr-location-pulse 2s ease-out infinite;
+}
+
+.rr-popup.is-location .rr-popup-icon::after {
+  animation-delay: 1s;
+}
+
+@keyframes rr-location-pulse {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+
+.rr-location-perks {
+  list-style: none;
+  margin: 0.25rem 0 0.9rem;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.rr-location-perks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #dcdfe2;
+  color: #2b2f33;
+  font-size: 0.92rem;
+}
+
+.rr-location-perks .material-symbols-outlined {
+  font-size: 20px;
+  color: #5c636a;
+}
+
+.rr-location-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 0.25rem;
+  color: #6b7177;
+  font-size: 0.82rem;
+}
+
+.rr-location-note::before {
+  content: "lock";
+  font-family: 'Material Symbols Outlined';
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-popup.is-location .rr-popup-icon::before,
+  .rr-popup.is-location .rr-popup-icon::after { animation: none; }
+}

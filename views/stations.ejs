@@ -15,6 +15,18 @@
   </p>
 </header>
 
+<!-- Shown by stations.js when location is off; the button asks again (location.js) -->
+<div id="location-banner" class="location-banner" role="status" hidden>
+  <span class="location-banner-icon"><span class="material-symbols-outlined" aria-hidden="true">location_off</span></span>
+  <div class="location-banner-text">
+    <strong>Your location is off</strong>
+    <span>Turn it on to see the nearest stations, how far they are, and where you are on the map.</span>
+  </div>
+  <button type="button" id="location-allow" class="location-banner-button">
+    <span class="material-symbols-outlined" aria-hidden="true">my_location</span>Allow location
+  </button>
+</div>
+
 <!-- Station list + map -->
 <div class="content-div stations-layout">
   <section class="stations-panel" aria-labelledby="stations-panel-title">

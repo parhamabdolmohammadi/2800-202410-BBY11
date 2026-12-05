@@ -44,16 +44,18 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
  renderStations();
 
 function renderStations() {
-   if (navigator.geolocation) {
-     navigator.geolocation.getCurrentPosition((position) => {
-       const userLat = position.coords.latitude;
-       const userLng = position.coords.longitude;
+   // location.js asks with our own popup; without location the cards still show (no distances)
+   RoboLocation.get().then((result) => {
+       const position = result.position;
+       showLocationBanner(result);
 
-       
-       station.forEach(station => {
-         station.distance = calculateDistance(userLat, userLng, station.lat, station.lng);
-         
-       });
+       if (position) {
+         const userLat = position.coords.latitude;
+         const userLng = position.coords.longitude;
+         station.forEach(station => {
+           station.distance = calculateDistance(userLat, userLng, station.lat, station.lng);
+         });
+       }
 
        station.sort((a, b) => {
          const isBookmarkedA = currentUser[0].bookmarks.includes(a._id) ? 1 : 0;
@@ -62,7 +64,7 @@ function renderStations() {
        });
      
       
-       station.sort((a, b) => a.distance - b.distance);
+       if (position) station.sort((a, b) => a.distance - b.distance);
 
        station.sort((a, b) => {
          const isBookmarkedA = currentUser[0].bookmarks.includes(a._id) ? 1 : 0;
@@ -125,11 +127,36 @@ function renderStations() {
 
          stationsPlaceholder.appendChild(newcard);
        });
-     });
-   } else {
-     Popup.alert({ icon: "location_off", title: "Location unavailable", text: "Your browser doesn't support location, so we can't find nearby stations." });
-   }
+   });
  }
+
+/** Banner above the list when location is off, with an "Allow location" button (stations.ejs) */
+function showLocationBanner(result) {
+   const banner = document.getElementById('location-banner');
+   const hint = document.querySelector('.stations-panel-hint');
+   const on = Boolean(result.position);
+   if (banner) banner.hidden = on;
+   if (hint) hint.lastChild.textContent = on ? 'Sorted by distance' : 'Location off';
+}
+
+document.getElementById('location-allow')?.addEventListener('click', async () => {
+   const result = await RoboLocation.get({ force: true });
+   if (result.position) {
+      window.location.reload(); // reload so the list and map use the location
+   } else if (result.reason === 'denied') {
+      Popup.alert({
+         icon: 'location_off',
+         title: 'Location is blocked',
+         text: 'Your browser is blocking location for this site. Click the icon at the left of the address bar, set Location to "Allow", then reload the page.',
+      });
+   } else if (result.reason === 'unavailable' || result.reason === 'unsupported') {
+      Popup.alert({
+         icon: 'location_off',
+         title: "Couldn't find your location",
+         text: 'Please check that location services are turned on for your device, then try again.',
+      });
+   }
+});
 
 function moreInfo(id) {
    document.getElementById("footer-card" + id).classList.toggle("footer-special");

@@ -5,6 +5,7 @@
  *   Popup.alert({ icon, title, text, content, timer }) -> Promise (resolves when closed)
  *     content: optional DOM node shown under the text (e.g. links)
  *   Popup.confirm({ icon, title, text, confirmText, cancelText, danger }) -> Promise<boolean>
+ *     className: optional extra class on the dialog for a special look (e.g. 'is-location')
  *   Popup.toast(icon, title)                          -> small note in the corner
  *
  * icon: 'success' | 'error' | 'warning' | 'info' | any Material Symbols name
@@ -36,7 +37,7 @@
     const o = Object.assign({ icon: 'info', title: '', text: '', buttons: 'ok' }, options);
 
     return new Promise(function (resolve) {
-      const dialog = el('dialog', 'rr-popup' + (o.danger ? ' is-danger' : ''));
+      const dialog = el('dialog', 'rr-popup' + (o.danger ? ' is-danger' : '') + (o.className ? ' ' + o.className : ''));
       dialog.setAttribute('aria-labelledby', 'rr-popup-title');
 
       const badge = el('span', 'rr-popup-icon is-' + (ICONS[o.icon] ? o.icon : 'info'));

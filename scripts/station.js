@@ -16,7 +16,7 @@ function fillCard(stat) {
    document.getElementById('station-name').innerHTML = stat.station_name;
    document.getElementById('card-availability').innerHTML = stat.robots_in_stock;
    document.getElementById('card-phone').innerHTML = stat.contact_number;
-   document.getElementById('station-distance').innerHTML = Math.floor(distance1 * 100) / 100 + " km" ;
+   document.getElementById('station-distance').innerHTML = (isNaN(parseFloat(distance1)) ? "Unknown" : Math.floor(distance1 * 100) / 100 + " km") ;
 
    localStorage.setItem('StationID', stat._id);
   

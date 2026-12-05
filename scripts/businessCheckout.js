@@ -11,7 +11,7 @@ function setText(id, text) {
 
 setText('station-name', station.station_name);
 setText('card-address', station.address);
-setText('station-distance', Math.floor(distance1 * 100) / 100 + ' km');
+setText('station-distance', (isNaN(parseFloat(distance1)) ? 'Unknown' : Math.floor(distance1 * 100) / 100 + ' km'));
 localStorage.setItem('StationID', station._id);
 
 const quantity = document.getElementById('number');

@@ -1987,3 +1987,100 @@
 .map-popup-select:hover .material-symbols-outlined {
   transform: translateX(3px);
 }
+
+/* ---------- "Location is off" banner (stations.ejs, shown by stations.js) ---------- */
+.location-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 1340px;
+  margin: 0 auto 1.25rem;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid #d3d6da;
+  background: linear-gradient(180deg, #f4f5f6 0%, #e4e7ea 100%);
+  box-shadow: 0 8px 22px rgba(30, 33, 36, 0.1);
+  animation: location-banner-in 0.35s ease-out both;
+}
+
+.location-banner[hidden] {
+  display: none;
+}
+
+.location-banner-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.location-banner-icon .material-symbols-outlined {
+  color: #fff;
+  font-size: 26px;
+}
+
+.location-banner-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #50555a;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.location-banner-text strong {
+  color: #2b2f33;
+  font-size: 1rem;
+}
+
+.location-banner-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  background: var(--metal-sheen-dark, #3a3f44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(43, 47, 51, 0.3);
+  transition: filter 0.2s ease;
+}
+
+.location-banner-button:hover {
+  filter: brightness(1.15);
+}
+
+.location-banner-button .material-symbols-outlined {
+  font-size: 20px;
+}
+
+@keyframes location-banner-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .location-banner {
+    flex-wrap: wrap;
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+  .location-banner-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-banner { animation: none; }
+}

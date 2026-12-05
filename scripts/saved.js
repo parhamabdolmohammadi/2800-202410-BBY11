@@ -23,12 +23,8 @@ let cardTemplate = document.getElementById("StationCardTemplate");
 getLocation();
 
 function getLocation() {
-  if (navigator.geolocation) {
-    // Show the cards even if location is blocked (distance is then unknown)
-    navigator.geolocation.getCurrentPosition(showPosition, () => showPosition(null));
-  } else {
-    showPosition(null);
-  }
+  // Show the cards even if location is off (distance is then unknown); popup in location.js
+  RoboLocation.getPosition().then(showPosition);
 }
 
 async function showPosition(position) {

@@ -13,11 +13,10 @@
   getLocation();
 
   function getLocation() {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(showPosition);
-    } else {
-      console.log("Browser doesn't support geolocation.");
-    }
+    // location.js: shows our location popup on Home; on Log in / Sign up it never asks
+    RoboLocation.getPosition({ ask: window.location.pathname === '/main' }).then(function (position) {
+      if (position) showPosition(position);
+    });
   }
 
   
