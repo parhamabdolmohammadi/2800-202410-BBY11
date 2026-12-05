@@ -77,22 +77,23 @@ async function initMap() {
   });
 
   function addMarker(station_ID, props) {
+    // Pin shape + colors are in stations.css (.station-pin): normal, hover, closest (green), selected (clicked)
     const icon = document.createElement("div");
-    if(station_ID == closestID) {
-      icon.setAttribute(
-        "style",
-        "background-color: green; border-top: 8px solid #e14242;border: 2px solid white;  clip-path: polygon(50% 4%, 69% 10%, 82% 21%, 86% 35%, 84% 52%, 79% 66%, 71% 79%, 60% 92%, 52% 100%, 43% 91%, 31% 77%, 24% 64%, 18% 51%, 17% 37%, 22% 21%, 33% 10%); "
-      );
-    } else {
-      icon.setAttribute(
-        "style",
-        "background-color: rgba(92, 99, 106, 1); border-top: 8px solid #e14242;border: 2px solid white;  clip-path: polygon(50% 4%, 69% 10%, 82% 21%, 86% 35%, 84% 52%, 79% 66%, 71% 79%, 60% 92%, 52% 100%, 43% 91%, 31% 77%, 24% 64%, 18% 51%, 17% 37%, 22% 21%, 33% 10%); "
-      );
-    }
+    // Up-and-down float (stations.css .station-pin); random start so pins don't all move together
+    icon.classList.add("station-pin");
+    // Clicked pin keeps the "selected" color until another pin is clicked
+    icon.addEventListener("click", function () {
+      document.querySelectorAll(".station-pin.is-selected").forEach(function (pin) {
+        pin.classList.remove("is-selected");
+      });
+      icon.classList.add("is-selected");
+    });
+    if (station_ID == closestID) icon.classList.add("is-closest");
+    icon.style.animationDelay = (-Math.random() * 2.4).toFixed(2) + "s";
 
     icon.innerHTML = `
       <a href="#" onclick="scrollToSection('id-button${station_ID}', '${station_ID}'); return false;">
-        <img src="/robot.png" style="position: relative; bottom: 3px; width: 40px; height: 40px;">
+        <span class="material-symbols-outlined station-pin-icon" aria-hidden="true">smart_toy</span>
       </a>
     `;
 

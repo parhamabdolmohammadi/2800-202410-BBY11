@@ -8,15 +8,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RoboRental</title>
 
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="manifest" href="/site.webmanifest">
-  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-  <meta name="msapplication-TileColor" content="#da532c">
-  <meta name="theme-color" content="#ffffff">
-
-  <link href="/img/favicon.ico" rel="icon" type="image/x-icon" />
+  <!-- Favicons: same as the navbar logo (favicon/ folder). Bump ?v= after changing them so browsers reload. -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3">
+  <link rel="icon" type="image/x-icon" href="/img/favicon.ico?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+  <link rel="manifest" href="/site.webmanifest?v=3">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg?v=3" color="#2b2f33">
+  <meta name="msapplication-TileColor" content="#2b2f33">
+  <meta name="theme-color" content="#3a3f44">
 
   <!-- Bootstrap Library-->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -73,7 +74,7 @@
     <nav class="navbar nav-main-color fixed-top">
       <div class="container-fluid">
         <a href="/" class="brand" aria-label="RoboRental home">
-          <span class="brand-badge"><span class="material-symbols-outlined brand-icon" aria-hidden="true">smart_toy</span></span>
+          <span class="brand-badge"><span class="brand-icon-gear" aria-hidden="true"></span></span>
           <span class="brand-name"><span class="brand-robo">Robo</span><span class="brand-rental">Rental</span></span>
         </a>
 
@@ -100,6 +101,13 @@
               </a>
             <% }); %>
           </nav>
+          <% if (!locals.isAdmin) { %>
+            <%# Info badge: red + pulsing until the user opens it once (scripts/header.js) %>
+            <button type="button" id="adminInfoButton" class="nav-settings-icon nav-info-badge is-unread"
+              data-user="<%= username %>" title="How to get admin access" aria-label="How to get admin access">
+              <span class="material-symbols-outlined">info</span>
+            </button>
+          <% } %>
           <div class="settings-dropdown">
             <button type="button" id="settingsMenuButton"
               class="nav-settings-icon"

@@ -2,7 +2,8 @@
  * RoboRental popups: replaces SweetAlert2 and the browser's alert().
  * Loaded on every page from header.ejs; styles are in all-pages.css (.rr-popup*, .rr-toast*).
  *
- *   Popup.alert({ icon, title, text, timer })        -> Promise (resolves when closed)
+ *   Popup.alert({ icon, title, text, content, timer }) -> Promise (resolves when closed)
+ *     content: optional DOM node shown under the text (e.g. links)
  *   Popup.confirm({ icon, title, text, confirmText, cancelText, danger }) -> Promise<boolean>
  *   Popup.toast(icon, title)                          -> small note in the corner
  *
@@ -48,6 +49,7 @@
         dialog.appendChild(h);
       }
       if (o.text) dialog.appendChild(el('p', 'rr-popup-text', o.text));
+      if (o.content) dialog.appendChild(o.content);
 
       let result = false;
       const finish = function (value) {

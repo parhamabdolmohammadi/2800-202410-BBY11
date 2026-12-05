@@ -1151,7 +1151,8 @@ html {
 
 /* ---------- Business owner call-to-action ---------- */
 .owner-cta {
-  max-width: 1140px;
+  /* Wider than the customer quote above it (1340px) */
+  max-width: 1440px;
   margin: 4rem auto;
   padding: 0 1.5rem;
 }

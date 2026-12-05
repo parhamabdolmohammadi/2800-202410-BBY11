@@ -159,24 +159,7 @@
   margin-bottom: 12px;
 }
 
-.station-card-avatar {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--metal-sheen-dark, #3a3f44);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 8px rgba(43, 47, 51, 0.25);
-}
-
-.station-card-avatar img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  filter: brightness(0) invert(1); /* white robot on the dark tile */
-}
+/* .station-card-avatar (dark tile with white robot) lives in all-pages.css: also used on the Home page quote */
 
 .station-card-title {
   flex: 1;
@@ -1769,4 +1752,88 @@
   color: #c62828;
   font-weight: 600;
   font-size: 0.9rem;
+}
+
+/* ---------- Robot pins on the map: float up and down (classes added in map.js) ---------- */
+.station-pin {
+  /* Pin shape (was inline in map.js) */
+  clip-path: polygon(50% 4%, 69% 10%, 82% 21%, 86% 35%, 84% 52%, 79% 66%, 71% 79%, 60% 92%, 52% 100%, 43% 91%, 31% 77%, 24% 64%, 18% 51%, 17% 37%, 22% 21%, 33% 10%);
+  width: 42px;
+  height: 50px;
+  background-color: #b9bec4; /* light silver gray */
+  cursor: pointer;
+  animation: station-pin-float 2.4s ease-in-out infinite;
+  transition: background-color 0.2s ease;
+  will-change: transform;
+}
+
+.station-pin a {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-top: 7px;
+  text-decoration: none;
+}
+
+/* Robot icon inside the pin (same icon as "robots available" on the cards) */
+.station-pin-icon {
+  font-size: 26px;
+  color: #2b2f33;
+  font-variation-settings: 'wght' 500;
+  transition: color 0.2s ease;
+}
+
+/* Closest station: green */
+.station-pin.is-closest {
+  background-color: #2e7d32;
+}
+
+/* Hover: even lighter */
+.station-pin:hover {
+  background-color: #e5e7e9;
+}
+
+.station-pin.is-closest:hover {
+  background-color: #43a047;
+}
+
+.station-pin.is-closest .station-pin-icon {
+  color: #fff;
+}
+
+/* Clicked (selected): dark graphite, stays until another pin is clicked */
+.station-pin.is-selected,
+.station-pin.is-selected:hover {
+  background-color: #1e2124;
+}
+
+.station-pin.is-selected .station-pin-icon {
+  color: #fff;
+}
+
+/* The closest station floats a bit higher */
+.station-pin.is-closest {
+  animation-name: station-pin-float-high;
+}
+
+/* Hover: stop floating and lift slightly */
+.station-pin:hover {
+  animation-play-state: paused;
+}
+
+@keyframes station-pin-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes station-pin-float-high {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-pin {
+    animation: none;
+  }
 }

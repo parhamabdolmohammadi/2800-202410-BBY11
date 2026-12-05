@@ -116,6 +116,8 @@ app.use(express.static(__dirname + "/audio"));
 app.use(express.static(__dirname + "/scripts"));
 
 app.use(express.static(__dirname + "/public"));
+// Favicons + web manifest (favicon/ folder), served at the site root, e.g. /favicon.svg
+app.use(express.static(__dirname + "/favicon"));
 
 app.use("/js", express.static("./public/js")); // Need this middleware since js files are not accessible unless they are in a folder called "public"
 app.use("/img", express.static("./public/img"));
