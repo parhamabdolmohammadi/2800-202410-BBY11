@@ -1,7 +1,7 @@
 /**
  * Admin > Manage services.
  * Talks to the existing routes:
- *   POST /create  (FormData: name, description, price, image .png)
+ *   POST /create  (FormData: name, description, price, image .png up to 5 MB; saved in MongoDB)
  *   POST /update  (JSON: { modalId, updatedService: { name, description, price } })
  *   POST /delete  (JSON: { cardName })
  * Uses Popup (scripts/popup.js, loaded in header.ejs) for confirmations and toasts.
@@ -142,6 +142,7 @@ form.addEventListener('submit', async (e) => {
         const image = imageInput.files[0];
         if (!image) return showError('Please choose a picture.');
         if (image.type !== 'image/png') return showError('Only .png pictures are accepted.');
+        if (image.size > 5 * 1024 * 1024) return showError('The picture must be 5 MB or smaller.');
         await create(name, description, price, image);
     }
 });
