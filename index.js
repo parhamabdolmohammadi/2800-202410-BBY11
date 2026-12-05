@@ -817,7 +817,7 @@ app.post('/sendEmail', async (req, res) => {
             from: EMAIL_FROM,
             to: email,
             subject: 'Password Reset Request',
-            text: 'This is your one time login code to reset your password: ' + resetCode + '\n\nIt expires in 15 minutes.\n\nPrivacy Policy: https://two800-202410-bby11-1-dogh.onrender.com/privacy',
+            text: 'This is your one time login code to reset your password: ' + resetCode + '\n\nIt expires in 15 minutes.',
         });
     } catch (error) {
         console.error('Could not send the reset email:', error.message);
@@ -979,7 +979,7 @@ const MAX_ROBOTS_PER_STATION = 20;
 app.post('/addRobot', sessionValidation, async (req, res) => {
     // Role read from the database (not the login session), so a role change applies right away
     const currentUser = await userCollection.findOne({ _id: new ObjectId(req.session._id) }, { projection: { user_type: 1 } });
-    if (!currentUser || !['businessOwner', 'admin'].includes(currentUser.user_type)) {
+    if (!currentUser || currentUser.user_type !== 'admin') {
         return renderError(res, 403, 'Business owners only', 'Only business owners can add robots to a station.');
     }
     const stationId = String(req.body.station || '');
@@ -1029,6 +1029,60 @@ app.get('/station', (req, res) => {
 });
 
 
+
+/* ----- Emails for business owner requests (sent from EMAIL_USER) ----- */
+const mailer = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user: EMAIL_USER, pass: process.env.EMAIL_PASSWORD }
+});
+
+/** Sends an email; never throws (a failed email must not break the page) */
+async function sendMail(to, subject, html) {
+    if (!EMAIL_USER || !process.env.EMAIL_PASSWORD || !to) {
+        console.log(`Email "${subject}" not sent: EMAIL_USER / EMAIL_PASSWORD missing in .env`);
+        return;
+    }
+    try {
+        const info = await mailer.sendMail({ from: EMAIL_FROM, to: to, subject: subject, html: html });
+        console.log('Email sent:', subject, info.messageId);
+    } catch (error) {
+        console.error('Error sending email:', subject, error.message);
+    }
+}
+
+/** Simple branded email layout; every value put in must already be escaped */
+function emailLayout(title, bodyHtml, button) {
+    const action = button
+        ? `<p style="margin:28px 0 8px"><a href="${button.href}" style="background:#2b2f33;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;display:inline-block">${button.text}</a></p>`
+        : '';
+    return `
+    <div style="font-family:Arial,Helvetica,sans-serif;background:#eef0f2;padding:24px">
+      <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #d3d6da">
+        <div style="background:#2b2f33;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">RoboRental</div>
+        <div style="padding:24px;color:#2b2f33;font-size:15px;line-height:1.5">
+          <h2 style="margin:0 0 12px;font-size:20px">${title}</h2>
+          ${bodyHtml}
+          ${action}
+          <p style="margin-top:28px;color:#6b7177;font-size:13px">The RoboRental Team</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+/** The email to contact an applicant: the one they applied with, else their account email */
+function applicantEmail(user) {
+    if (user.applied_email) return user.applied_email;
+    try {
+        return user.email ? CryptoJS.AES.decrypt(user.email, key, { iv: iv }).toString(CryptoJS.enc.Utf8) : '';
+    } catch (e) {
+        return '';
+    }
+}
+
+/** https://your-site from the current request (works on localhost and on the host) */
+function siteUrl(req) {
+    return `${req.protocol}://${req.get('host')}`;
+}
 
 /* ----- Business owner application: validation (same limits as bussinessOwnerForm.ejs) ----- */
 const OWNER_MIN_AGE = 18;
@@ -1152,43 +1206,36 @@ app.post('/bussinessOwnerSubmission', sessionValidation, async (req, res) => {
     let dateOfBirth = form.date;
     let gender = form.Gender;
 
-    // Create a transporter object using SMTP transport
-    const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-            user: EMAIL_USER, // Your email address
-            pass: process.env.EMAIL_PASSWORD // Your app-specific password
-        }
-    });
-
-    // Example usage
-    const htmlContent = `
-    <h1>Hello ${escapeHtml(name)} ${escapeHtml(lastname)},</h1>
-    <p>Thank you for your request we will process your request and reach out to you soon.</p>
-    <p><strong>Best regards,</strong></p>
-    <p>Robo Rental App</p>\n\nPrivacy Policy: https://two800-202410-bby11-1-dogh.onrender.com/privacy
-  `;
-
-    // Function to send an email
-    async function sendEmail(email, htmlContent) {
-        try {
-            let info = await transporter.sendMail({
-                from: EMAIL_FROM, // Sender address
-                to: email, // List of receivers
-                subject: "Request In Progress", // Subject line
-                html: htmlContent // HTML body content
-            });
-
-            console.log('Message sent: %s', info.messageId);
-        } catch (error) {
-            console.error('Error sending email:', error);
-        }
-    }
-
-    await sendEmail(email, htmlContent);
 
     await userCollection.updateOne({ _id: new ObjectId(req.session._id) }, { $set: { businessOwnerRequestInProgress: true, applied_email: email, name, lastname, phonenumber, address, businessName, businessAddress, description, dateOfBirth, gender } });
     res.render('bussinessOwnerSignupConfirmation', { username: req.session.username });
+
+    // Emails go out after the page is shown, so the user doesn't wait for them
+    const site = siteUrl(req);
+    const fullName = escapeHtml(name + ' ' + lastname);
+
+    // 1. To the applicant: we got your request
+    sendMail(email, 'We received your business owner request', emailLayout(
+        `Hello ${fullName},`,
+        `<p>Thank you for applying to become a RoboRental business owner with <strong>${escapeHtml(businessName)}</strong>.</p>
+         <p>We're reviewing your application and will email you as soon as it's approved.</p>`
+    ));
+
+    // 2. To the RoboRental team (EMAIL_USER): someone applied
+    const row = (label, value) => `<tr><td style="padding:6px 12px 6px 0;color:#6b7177;white-space:nowrap">${label}</td><td style="padding:6px 0">${escapeHtml(value)}</td></tr>`;
+    sendMail(EMAIL_USER, `New business owner request: ${name} ${lastname}`, emailLayout(
+        'New business owner request',
+        `<p><strong>${fullName}</strong> (username <strong>${escapeHtml(req.session.username)}</strong>) has requested to become a business owner.</p>
+         <table style="border-collapse:collapse;font-size:14px">
+           ${row('Business', businessName)}
+           ${row('Business address', businessAddress)}
+           ${row('Email', email)}
+           ${row('Phone', '+1 ' + phonenumber)}
+           ${row('Birth date', dateOfBirth)}
+           ${row('About', description)}
+         </table>`,
+        { href: `${site}/admin`, text: 'Review the request' }
+    ));
 });
 
 
@@ -1207,19 +1254,50 @@ app.get('/admin', sessionValidation, adminAuthorization, async (req, res) => {
 app.post('/PromoteToBusinessOwner', sessionValidation, adminAuthorization, async (req, res) => {
     let user_id = req.body.data;
 
+    if (!ObjectId.isValid(String(user_id || ''))) return res.redirect("/admin");
     const objectId = new ObjectId(user_id);
-    await userCollection.updateOne({ _id: objectId }, { $set: { businessOwnerRequestInProgress: false, user_type: "businessOwner" } });
-    const result = await userCollection.find().project({ username: 1, _id: 1, phonenumber: 1, businessOwnerRequestInProgress: 1, address: 1, businessAddress: 1, businessName: 1, dateOfBirth: 1, gender: 1, name: 1, lastname: 1, email: 1, description: 1 }).toArray();
+    const approved = await userCollection.findOneAndUpdate(
+        { _id: objectId },
+        // One role in the database: "admin". The site calls it "business owner".
+        { $set: { businessOwnerRequestInProgress: false, user_type: "admin" } },
+        { projection: { username: 1, name: 1, lastname: 1, businessName: 1, applied_email: 1, email: 1 } }
+    );
     res.redirect("/admin");
+
+    // Tell the user they're approved (the email they applied with, else their account email)
+    if (approved) {
+        const site = siteUrl(req);
+        sendMail(applicantEmail(approved), "You're now a RoboRental business owner!", emailLayout(
+            `Congratulations ${escapeHtml(approved.name || approved.username || '')}!`,
+            `<p>Your request to become a business owner${approved.businessName ? ` for <strong>${escapeHtml(approved.businessName)}</strong>` : ''} has been <strong>approved</strong>.</p>
+             <p>You can now add robots to any station (open Stations, pick a station and choose <em>Add robots</em>) and use the new <em>Admin</em> tab in the menu.</p>
+             <p style="color:#6b7177;font-size:13px">If you're logged in, log out and back in to see your new options.</p>`,
+        ));
+    }
 });
 // if in admin a request is not approved this will happen
 app.post('/DemoteToUser', sessionValidation, adminAuthorization, async (req, res) => {
     let user_id = req.body.data;
 
-    const objectId = new ObjectId(user_id);
-    await userCollection.updateOne({ _id: objectId }, { $set: { businessOwnerRequestInProgress: false } });
-    const result = await userCollection.find().project({ username: 1, _id: 1, phonenumber: 1, businessOwnerRequestInProgress: 1, address: 1, businessAddress: 1, businessName: 1, dateOfBirth: 1, gender: 1, name: 1, lastname: 1, email: 1, description: 1 }).toArray();
+    if (!ObjectId.isValid(String(user_id || ''))) return res.redirect("/admin");
+    // Only a pending request can be declined (so the email is sent once)
+    const declined = await userCollection.findOneAndUpdate(
+        { _id: new ObjectId(user_id), businessOwnerRequestInProgress: true },
+        { $set: { businessOwnerRequestInProgress: false } },
+        { projection: { username: 1, name: 1, businessName: 1, applied_email: 1, email: 1 } }
+    );
     res.redirect("/admin");
+
+    // Tell the user their request was declined (they can apply again)
+    if (declined) {
+        const site = siteUrl(req);
+        sendMail(applicantEmail(declined), 'Update on your business owner request', emailLayout(
+            `Hello ${escapeHtml(declined.name || declined.username || '')},`,
+            `<p>Thank you for your interest in becoming a RoboRental business owner${declined.businessName ? ` with <strong>${escapeHtml(declined.businessName)}</strong>` : ''}.</p>
+             <p>After reviewing your application, we're unable to approve it at this time.</p>
+             <p>You're welcome to update your details and apply again whenever you're ready.</p>`
+        ));
+    }
 });
 
 app.post('/submitEmailBL', async (req, res) => {
@@ -1249,7 +1327,7 @@ app.post('/submitEmailBL', async (req, res) => {
 
             Best regards,
 
-            The Robo Rental Team \n\nPrivacy Policy: https://two800-202410-bby11-1-dogh.onrender.com/privacy`,
+            The Robo Rental Team`,
         };
         let info = await transporter.sendMail(mailOptions);
         console.log('Email sent:', info.messageId);
@@ -1296,7 +1374,7 @@ Stay tuned for more updates and features coming soon!
 
 Best regards,
 
-The Robo Rental Team \n\nPrivacy Policy: https://two800-202410-bby11-1-dogh.onrender.com/privacy`
+The Robo Rental Team`
             };
 
             // Send email

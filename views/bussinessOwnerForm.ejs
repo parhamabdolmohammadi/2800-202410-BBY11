@@ -12,12 +12,11 @@
 </header>
 
 <main class="station-detail owner-form-page">
-  <% if (user_type == "businessOwner" || user_type == "admin" || request) { %>
+  <%# "admin" in the database = business owner on the site %>
+  <% if (user_type == "admin" || request) { %>
     <!-- Status: already enrolled / admin / application pending -->
-    <% const status = user_type == "businessOwner"
-         ? { icon: 'verified', title: "You're already a business owner", text: 'You can add robots to any station from the Stations page.', tone: 'is-success' }
-         : user_type == "admin"
-         ? { icon: 'admin_panel_settings', title: "You're an admin", text: 'Admins manage business owner requests from the Admin page.', tone: 'is-success' }
+    <% const status = user_type == "admin"
+         ? { icon: 'verified', title: "You're already a business owner", text: 'You can add robots to any station from the Stations page, and manage requests and services from the Admin tab.', tone: 'is-success' }
          : { icon: 'hourglass_top', title: 'Your request is in progress', text: "We're reviewing your application and will reach out to you soon.", tone: 'is-pending' }; %>
     <article class="card-style station-card station-detail-card owner-status <%= status.tone %>" data-reveal>
       <span class="owner-status-icon"><span class="material-symbols-outlined" aria-hidden="true"><%= status.icon %></span></span>

@@ -90,7 +90,7 @@
                { name: 'Home',    link: '/main',    icon: 'home',     match: ['/main', '/'] },
                { name: 'Saved',   link: '/saved',   icon: 'bookmark', match: ['/saved'] },
                { name: 'History', link: '/history', icon: 'history',  match: ['/history'] },
-               // Admin link only for admins
+               // Only for business owners ("admin" in the database)
                locals.isAdmin && { name: 'Admin', link: '/admin', icon: 'admin_panel_settings', match: ['/admin', '/adminService'] }
              ].filter(Boolean); %>
           <div class="nav-actions">
@@ -106,7 +106,7 @@
           <% if (!locals.isAdmin) { %>
             <%# Info badge: red + pulsing until the user opens it once (scripts/header.js) %>
             <button type="button" id="adminInfoButton" class="nav-settings-icon nav-info-badge is-unread"
-              data-user="<%= username %>" title="How to get admin access" aria-label="How to get admin access">
+              data-user="<%= username %>" title="How to become a business owner" aria-label="How to become a business owner">
               <span class="material-symbols-outlined">info</span>
             </button>
           <% } %>

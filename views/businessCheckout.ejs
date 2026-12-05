@@ -1,6 +1,7 @@
 <%- include("templates/header") %>
 <link rel="stylesheet" href="/stations.css" />
-<% const isOwner = user_type == "businessOwner" || user_type == "admin"; %>
+<%# "admin" in the database = business owner on the site %>
+<% const isOwner = user_type == "admin"; %>
 
 <!-- Provide robots to a station (business owners): same look as the Selected station page -->
 <header class="stations-page-header" data-reveal>

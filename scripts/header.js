@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const content = document.createElement('div');
 
-        // 1. How to get admin access
+        // 1. How to become a business owner
         const steps = document.createElement('ol');
         steps.className = 'rr-popup-steps';
         // Each step: plain text, optionally with a link in the middle
@@ -123,8 +123,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         Popup.alert({
             icon: 'admin_panel_settings',
-            title: 'Admin privileges',
-            text: 'How to get admin access:',
+            title: 'Become a business owner',
+            text: 'How to get business owner access:',
             content: content,
             confirmText: 'Got it',
         });
