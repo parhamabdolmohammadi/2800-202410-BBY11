@@ -27,9 +27,11 @@
     background-repeat: no-repeat;
     background-position: center;
     position: relative;
-    bottom: 1.5px;
 
-    height: 450px;
+    /* Extend the picture up behind the frosted navbar (see --header-space in header.css) */
+    margin-top: calc(-1 * var(--header-space));
+    padding-top: var(--header-space);
+    height: calc(450px + var(--header-space));
   "
 >
   <form id="main-search-form" class="d-flex mx-auto" role="search">

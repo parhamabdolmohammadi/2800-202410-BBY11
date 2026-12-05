@@ -252,8 +252,9 @@ app.get('/signup', async (req, res) => {
 });
 
 //Route to the setting page
+// The settings page was replaced by the gear dropdown in the navbar; keep old links working.
 app.get('/setting', (req, res) => {
-    res.render("setting", { username: req.session.username })
+    res.redirect('/main');
 });
 
 // Edit profile just takes id email and username to display on page

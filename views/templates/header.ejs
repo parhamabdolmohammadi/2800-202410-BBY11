@@ -24,6 +24,8 @@
     
     <!-- Icon Libraries -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <!-- Brand font (navbar logo) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" />
     
     <!-- CSS files -->
     <link href= "/all-pages.css" rel="stylesheet">
@@ -55,13 +57,6 @@
       color: silver !important;
     }
 
-    @media screen and (max-width: 767.5px) {
-    
-      .span-header {
-        position: relative;
-        top: 5px;
-      }
-    }
 
    
   </style>
@@ -70,25 +65,65 @@
 
 <%- include("svgs") %>
   <header
-    class="vh100 overflow-hidden d-flex flex-wrap justify-content-center py-3 mb-4 border-bottom">
+    class="site-header vh100 overflow-hidden d-flex flex-wrap justify-content-center py-3 mb-4">
     <nav class="navbar nav-main-color fixed-top">
       <div class="container-fluid">
-        <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none">
-          <!-- <svg class="bi me-2" width="40" height="32"><use xlink:href="#bootstrap"></use></svg>  -->
-          <span  class="fs-4 span-header">&nbsp;Robo Rental <p style="display:inline; position: relative; ">|</p><img
-              style="position: relative; bottom:3px;" width="34px;" src="robot.png">&nbsp; &nbsp;&nbsp;&nbsp;</span>
+        <a href="/" class="brand" aria-label="RoboRental home">
+          <span class="brand-badge"><span class="material-symbols-outlined brand-icon" aria-hidden="true">smart_toy</span></span>
+          <span class="brand-name"><span class="brand-robo">Robo</span><span class="brand-rental">Rental</span></span>
         </a>
 
         <!-- Check if at the index page or not (variable atIndexPage passed in in '/' route handler) -->
         <% if (atIndexPage == false) { %>
         <!-- If not at index page, don't load the navbar options -->
 
-        <!-- Settings gear (only for logged-in users); main navigation is the bottom tab bar below -->
+        <!-- Navigation links + settings gear (only for logged-in users) -->
         <% if (locals.isLoggedIn) { %>
-          <a href="/setting" class="nav-settings-icon <% if (currentURL == '/setting') { %>nav-settings-icon-active<% } %>"
-            title="Settings" aria-label="Settings">
-            <span class="material-symbols-outlined">settings</span>
-          </a>
+          <% const onAccountPage = ['/edit-profile', '/edit-password'].includes(currentURL); %>
+          <% const navTabs = [
+               { name: 'Home',    link: '/main',    icon: 'home',     match: ['/main', '/'] },
+               { name: 'Saved',   link: '/saved',   icon: 'bookmark', match: ['/saved'] },
+               { name: 'History', link: '/history', icon: 'history',  match: ['/history'] },
+               // Admin link only for admins
+               locals.isAdmin && { name: 'Admin', link: '/admin', icon: 'admin_panel_settings', match: ['/admin', '/adminService'] }
+             ].filter(Boolean); %>
+          <div class="nav-actions">
+          <nav class="nav-links" aria-label="Main navigation">
+            <% navTabs.forEach(function (tab) { const isActive = tab.match.includes(currentURL); %>
+              <a href="<%= tab.link %>" class="nav-link-item <%= isActive ? 'active-link' : '' %>" title="<%= tab.name %>"
+                <% if (isActive) { %>aria-current="page"<% } %>>
+                <span class="material-symbols-outlined"><%= tab.icon %></span>
+                <span class="nav-link-label"><%= tab.name %></span>
+              </a>
+            <% }); %>
+          </nav>
+          <div class="settings-dropdown">
+            <button type="button" id="settingsMenuButton"
+              class="nav-settings-icon <%= onAccountPage ? 'nav-settings-icon-active' : '' %>"
+              title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settingsMenu">
+              <span class="material-symbols-outlined">settings</span>
+            </button>
+            <div class="settings-menu" id="settingsMenu" role="menu" hidden>
+              <div class="settings-menu-user">
+                <span class="material-symbols-outlined">account_circle</span>
+                <span><%= username %></span>
+              </div>
+              <a href="/edit-profile" class="settings-menu-item" role="menuitem">
+                <span class="material-symbols-outlined">person</span>Edit Profile
+              </a>
+              <a href="/edit-password" class="settings-menu-item" role="menuitem">
+                <span class="material-symbols-outlined">lock</span>Edit Password
+              </a>
+              <div class="settings-menu-divider"></div>
+              <a href="#" id="logout-setting" class="settings-menu-item" role="menuitem">
+                <span class="material-symbols-outlined">logout</span>Log Out
+              </a>
+              <a href="#" id="deleteAccountBtn" class="settings-menu-item settings-menu-danger" role="menuitem">
+                <span class="material-symbols-outlined">delete</span>Delete Account
+              </a>
+            </div>
+          </div>
+          </div>
         <% } %>
 
         <!-- If at the index page, load signup and login buttons -->
@@ -103,29 +138,8 @@
     </nav>
   </header>
 
-  <!-- Bottom tab bar: main navigation for logged-in users (replaces the old hamburger menu) -->
-  <% const showTabBar = locals.isLoggedIn && atIndexPage == false; %>
-  <% if (showTabBar) { %>
-    <% const tabs = [
-         { name: 'Home',    link: '/main',    icon: 'home',     match: ['/main', '/'] },
-         { name: 'Saved',   link: '/saved',   icon: 'bookmark', match: ['/saved'] },
-         { name: 'History', link: '/history', icon: 'history',  match: ['/history'] },
-         // Admin tab only for admins
-         locals.isAdmin && { name: 'Admin', link: '/admin', icon: 'admin_panel_settings', match: ['/admin', '/adminService'] },
-         { name: 'Account', link: '/setting', icon: 'person',   match: ['/setting', '/edit-profile', '/edit-password'] }
-       ].filter(Boolean); %>
-    <nav class="tabbar" aria-label="Main navigation">
-      <% tabs.forEach(function (tab) { const isActive = tab.match.includes(currentURL); %>
-        <a href="<%= tab.link %>" class="tab <%= isActive ? 'active' : '' %>" <% if (isActive) { %>aria-current="page"<% } %>>
-          <span class="tab-pill"><span class="material-symbols-outlined"><%= tab.icon %></span></span>
-          <span class="tab-label"><%= tab.name %></span>
-        </a>
-      <% }); %>
-    </nav>
-  <% } %>
-
   <script src="header.js"></script>
-  <body class="<%= showTabBar ? 'has-tabbar' : '' %>">
+  <body>
 
     <div id="content-and-footer-flex-container">
       <!-- Start of flexbox container to make the main content container fill all of the space after header and before footer -->
