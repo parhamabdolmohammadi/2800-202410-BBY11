@@ -111,7 +111,7 @@ function undoDescription(serviceID) {
     document.getElementById( "description2" + serviceID).style.display = 'none'; 
 
     document.getElementById( "description" + serviceID).style.display = 'block'; 
-    document.getElementById("button-arrow-" + serviceID).style.display = 'block';
+    document.getElementById("button-arrow-" + serviceID).style.display = ''; // back to its CSS layout (flex pill)
     
     document.getElementById('service-price'+ serviceID).style.display = 'block';
     document.getElementById('stations-button'+ serviceID).style.display = 'block';
