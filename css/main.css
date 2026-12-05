@@ -979,7 +979,10 @@ header.fixed {
   /* Extend up behind the frosted navbar (see --header-space in header.css) */
   margin-top: calc(-1 * var(--header-space));
   padding: calc(var(--header-space) + 2rem) 1.5rem 4rem;
-  min-height: calc(480px + var(--header-space));
+  /* Same height as the logged-out landing hero (index.css): its robot picture
+     (500px wide max -> 563px tall, ~55% of the screen width on smaller screens)
+     plus 3rem top + 5rem bottom padding */
+  min-height: calc(var(--header-space) + 128px + min(563px, (100vw - 80px) * 0.549));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1129,9 +1132,16 @@ html {
   scroll-margin-top: calc(var(--header-space) + 24px);
 }
 
+/* Tablets: the landing hero stacks its picture under the text there, so keep a sensible fixed height */
+@media (max-width: 860px) {
+  .main-hero {
+    min-height: calc(488px + var(--header-space));
+  }
+}
+
 @media (max-width: 480px) {
   .main-hero {
-    min-height: calc(420px + var(--header-space));
+    min-height: calc(428px + var(--header-space));
   }
 
   .main-hero-title {

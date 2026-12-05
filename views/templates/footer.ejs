@@ -1,20 +1,23 @@
 </div> <!-- End of page content -->
-<!-- The footer of thiss code snippet has been taken from bootstrap library -->
+<!-- Site footer: same gunmetal look as the navbar (styles in footer.css) -->
 <div id="footer-outer-container">
-  <footer>
-    <div class="footer-content justify-content-center">
-      <ul class="nav">
-        <li class="nav-item">
-          <p><a href="/privacy">Privacy Policy</a></p>
-        </li>
-        <li class="nav-item">
-          <p>&copy; 2024 All Rights Reserved.</p>
-        </li>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <a href="/" class="site-footer-brand" aria-label="RoboRental home">
+        <span class="site-footer-badge"><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span></span>
+        <span class="site-footer-name"><b>Robo</b>Rental</span>
+      </a>
 
-        <li class="nav-item">
-          <p><a href="/terms-and-conditions">Terms and Conditions</a></p>
-        </li>
-      </ul>
+      <nav class="site-footer-links" aria-label="Legal">
+        <a href="/privacy" class="<%= locals.currentURL === '/privacy' ? 'is-current' : '' %>">
+          <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>Privacy Policy
+        </a>
+        <a href="/terms-and-conditions" class="<%= locals.currentURL === '/terms-and-conditions' ? 'is-current' : '' %>">
+          <span class="material-symbols-outlined" aria-hidden="true">gavel</span>Terms and Conditions
+        </a>
+      </nav>
+
+      <p class="site-footer-copy">&copy; <%= new Date().getFullYear() %> RoboRental. All rights reserved.</p>
     </div>
   </footer>
 </div>
@@ -22,9 +25,7 @@
 </div>
 <!-- End of flexbox container - to make the main content container fill all of the space after header and before footer -->
 
-<!-- Bootstrap JS library -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-  integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<!-- (Bootstrap JS is already loaded in header.ejs) -->
 
 <!-- JS files -->
 <script src="/sweetAlert.js"></script>
